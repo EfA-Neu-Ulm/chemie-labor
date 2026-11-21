@@ -460,45 +460,4 @@ R.forEach((r) => (RF[r.f] = r));
 export const nm = (t) => (isEl(t) ? EL.find((x) => x[1] === t)[2] : RF[t] ? RF[t].n : t);
 export const fmtP = (t) => (/^[A-Z][a-z]?[\d(A-Z]/.test(t) || isEl(t) || RF[t] ? fmt(t) : t);
 // Gemische aus fertigen Stoffen
-export const GAS = new Set([
-  'H2',
-  'O2',
-  'N2',
-  'O3',
-  'CO2',
-  'CO',
-  'CH4',
-  'C2H2',
-  'C3H8',
-  'C4H10',
-  'NH3',
-  'SO2',
-  'SF6',
-  'H2S',
-  'NO2',
-  'CH2O',
-  'H',
-  'O',
-  'N',
-  'F',
-  'Cl',
-  'He',
-  'Ne',
-]);
-export const LIQ = new Set(['H2O', 'H2O2', 'HCl', 'HF', 'NaClO', 'H2SO4', 'HNO3', 'C2H5OH', 'CH3COOH', 'H3PO4']);
-export const SOL = new Set([
-  'NaCl',
-  'NaF',
-  'NaOH',
-  'NaHCO3',
-  'KCl',
-  'KNO3',
-  'MgSO4',
-  'CuSO4',
-  'NH4Cl',
-  'CH4N2O',
-  'C6H12O6',
-  'C8H10N4O2',
-  'CaO',
-  'P2O5',
-]);
+// Aggregatzustand, Löslichkeit und Gefahren stehen jetzt in data/thermo.js (props()).

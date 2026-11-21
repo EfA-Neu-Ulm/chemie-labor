@@ -270,6 +270,10 @@ export function sfx(p, o = {}) {
       bus,
     });
     crackle(25, d, bus, 0.1);
+  } else if (p === 'frost') {
+    // knisterndes Eis: helle Pings + feines Rauschen, das leiser wird
+    pings(24, 3, bus, 0.05);
+    noise(2.5, { type: 'highpass', f: 5000, vol: 0.05, att: 0.3, bus });
   } else if (p === 'calm')
     noise(2.2, {
       f: 700,

@@ -3,7 +3,8 @@
 import { gcd, key, list, set } from '../util.js';
 import { EL, isEl } from '../data/elements.js';
 import { RX } from '../data/reactions.js';
-import { GAS, LIQ, R, RF, SOL, nm, parse } from '../data/substances.js';
+import { R, RF, nm, parse } from '../data/substances.js';
+import { RXT, props } from '../data/thermo.js';
 import { ALLOY, ANION, COV, MET, METAL, ROM, STAB } from '../data/valences.js';
 
 /** Gleiche Zutatenliste, egal in welcher Reihenfolge? */
@@ -251,10 +252,11 @@ export function leftText(left) {
   };
 }
 export function mixtureInfo(toks) {
-  const g = toks.filter((t) => GAS.has(t)),
-    l = toks.filter((t) => LIQ.has(t)),
-    so = toks.filter((t) => SOL.has(t)),
-    ins = toks.filter((t) => !GAS.has(t) && !LIQ.has(t) && !SOL.has(t));
+  const P = (t) => props(t) || { st: 's', sol: 0 };
+  const g = toks.filter((t) => P(t).st === 'g'),
+    l = toks.filter((t) => ['l', 'aq'].includes(P(t).st)),
+    so = toks.filter((t) => P(t).st === 's' && (P(t).sol === 1 || P(t).sol === 'r')),
+    ins = toks.filter((t) => !g.includes(t) && !l.includes(t) && !so.includes(t));
   const N = (a) => list(a.map(nm)),
     pl = (a, s1, s2) => (a.length > 1 ? s2 : s1),
     parts = [];
@@ -301,4 +303,48 @@ export function mixtureInfo(toks) {
     text: parts.join(' '),
     x,
   };
+}
+
+// ---------- Energie ----------
+/** Richtung einer Reaktionswärme: exo (gibt Wärme ab), endo (braucht Wärme), neutral */
+export const dirOf = (dH) => (dH < -1 ? 'exo' : dH > 1 ? 'endo' : 'neutral');
+
+/**
+ * Bildungswärme der Produkte aus den Elementen: Σ k · ΔfH°.
+ * @param {{f: string, k: number}[]} prods
+ * @returns {{ dH: number|null, dir: string }}  dH null, wenn ein Wert fehlt (dann Richtung aus den bekannten Werten)
+ */
+export function formationEnergy(prods) {
+  let sum = 0,
+    known = true;
+  for (const { f, k } of prods) {
+    const p = props(f);
+    if (!p || p.dH == null) known = false;
+    else sum += k * p.dH;
+  }
+  return { dH: known ? sum : null, dir: dirOf(sum) };
+}
+
+/** Reaktionswärme einer Reaktion zwischen Stoffen (aus der Tabelle RXT). */
+export function reactionEnergy(x) {
+  const t = RXT[x.n];
+  if (!t) return null;
+  return { bal: t[0], dH: t[1], dir: t[1] == null ? t[2] : dirOf(t[1]) };
+}
+
+/**
+ * Effekt aus den Stoffdaten ableiten (für berechnete Stoffe ohne handgemachte Animation):
+ * stark exotherm → Feuer/Blitz, mäßig → Wärme oder Kristalle, endotherm → Frost, Gas → Blasen.
+ * @param {string} f    Formel des Hauptprodukts
+ * @param {number|null} dH  Bildungswärme pro mol
+ */
+export function autoFx(f, dH) {
+  const p = props(f) || { st: 's', sol: 0 };
+  const solid = p.st === 's',
+    gas = p.st === 'g';
+  if (dH == null) return gas ? 'bubble' : solid && p.sol === 0 ? 'crystal' : 'calm';
+  if (dH > 1) return 'frost';
+  if (dH <= -500) return gas ? 'fire' : 'flash';
+  if (dH <= -150) return solid ? (p.sol === 0 ? 'crystal' : 'heat') : gas ? 'bubble' : 'heat';
+  return solid && p.sol === 0 ? 'crystal' : gas ? 'bubble' : 'calm';
 }

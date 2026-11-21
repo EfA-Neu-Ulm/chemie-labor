@@ -6,14 +6,14 @@ import { RF, fmtP } from '../data/substances.js';
 import { save, state, total } from '../state.js';
 import { BUS } from '../core/bus.js';
 import { reactMixture, reactPartial } from '../chem/engine.js';
-import { matchRecipe, same, selectReaction } from '../chem/logic.js';
+import { formationEnergy, matchRecipe, reactionEnergy, same, selectReaction } from '../chem/logic.js';
 import { mev, tryMis } from './missions.js';
 import { PRF, ptm } from '../prof/professor.js';
 import { bondThen, bubbles } from '../scene/beaker.js';
 import { act } from '../scene/devices.js';
 import { startFx } from '../scene/fx.js';
 import { SHH } from '../scene/shelf.js';
-import { later, say, show } from '../ui/cards.js';
+import { energyHtml, later, say, show } from '../ui/cards.js';
 import { renderLex } from '../ui/lexicon.js';
 
 export function effect(r) {
@@ -87,16 +87,19 @@ export function reactCore() {
       ' → ' +
       (k > 1 ? k + ' ' : '') +
       uni(r.f);
+    const ef = formationEnergy([{ f: r.f, k }]),
+      en = { ...ef, per: `Bildung von ${k} mol ${r.n} aus den Elementen` };
     bondThen(r, k, () => {
       effect({
         ...r,
+        en,
         eq,
         eq2: r.n,
         shelf: r.f,
         shelfNew: isNew,
       });
       later(() => {
-        show(r, k, isNew);
+        show(r, k, isNew, en);
         $('out').insertAdjacentHTML('beforeend', mh);
       });
     });
@@ -125,9 +128,19 @@ export function reactRx() {
     if (pf && bonus.includes(pf) && !RM) SHH.add(pf);
     const eq = r.i.map(uni).join(' + ') + ' → ' + r.p.map((t) => (/^[A-Z]/.test(t) ? uni(t) : t)).join(' + '),
       eq2 = r.n + (r.q.length ? ' · ' + r.q.map((k) => CND[k]).join(', ') : '');
+    const en0 = reactionEnergy(r),
+      en = en0 && {
+        ...en0,
+        hint: r.q.includes('h')
+          ? ' – deshalb geht es nur mit dem Brenner'
+          : r.q.includes('u')
+            ? ' – die Energie liefert hier das Licht'
+            : '',
+      };
     bondThen({}, 1, () => {
       effect({
         ...r,
+        en,
         f: r.p[0],
         eq,
         eq2,
@@ -137,7 +150,7 @@ export function reactRx() {
       later(() =>
         say(
           mh +
-            `${isNew ? '<span class="badge">Neue Reaktion!</span>' : ''}<h2>${r.n}</h2><div class="eq">${r.i.map(fmtP).join(' + ')}<span class="ar">→</span>${r.p.map(fmtP).join(' + ')}</div><p>${r.d}</p>${r.w ? '<div class="warn"><b>Wichtig im echten Leben:</b> Genau deshalb steht auf Reinigern „nicht mit anderen Produkten mischen“. Chlorreiniger und saure Reiniger (z. B. WC-Reiniger) niemals zusammen verwenden.</div>' : ''}${bonus.length ? `<p class="muted">Nebenbei entdeckt: ${bonus.map((p) => RF[p].n).join(', ')}</p>` : ''}`,
+            `${isNew ? '<span class="badge">Neue Reaktion!</span>' : ''}<h2>${r.n}</h2><div class="eq">${r.i.map(fmtP).join(' + ')}<span class="ar">→</span>${r.p.map(fmtP).join(' + ')}</div><p>${r.d}</p>${energyHtml(en)}${r.w ? '<div class="warn"><b>Wichtig im echten Leben:</b> Genau deshalb steht auf Reinigern „nicht mit anderen Produkten mischen“. Chlorreiniger und saure Reiniger (z. B. WC-Reiniger) niemals zusammen verwenden.</div>' : ''}${bonus.length ? `<p class="muted">Nebenbei entdeckt: ${bonus.map((p) => RF[p].n).join(', ')}</p>` : ''}`,
         ),
       );
     });

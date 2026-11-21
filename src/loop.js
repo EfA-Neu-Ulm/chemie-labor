@@ -11,6 +11,7 @@ import { BW } from './scene/board.js';
 import { DEV, drawBurner, drawDevBack, drawDevFront } from './scene/devices.js';
 import { cv, drawFx, g, step } from './scene/fx.js';
 import { stepFall } from './scene/shelf.js';
+import { stepThermo } from './scene/thermo.js';
 import { perfFrame } from './ui/perf.js';
 
 // Ziel-Bildraten je Modus
@@ -64,6 +65,7 @@ export function tick(ts) {
   stepAtoms(dt);
   stepAB(dt);
   frameLiquid();
+  stepThermo();
   draw();
   DEV.p.v += ((DEV.p.on ? 1 : 0) - DEV.p.v) * Math.min(1, dt * 1.5);
   perfFrame(m, performance.now() - t0);

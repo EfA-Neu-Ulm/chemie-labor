@@ -21,6 +21,7 @@ import { play, stopGesture } from './prof/gestures.js';
 import { face, profReset, profSay, soot } from './prof/professor.js';
 import { boardWrite } from './scene/board.js';
 import { quake, scheduleShelf, scheduleWipe } from './scene/shelf.js';
+import { resetThermo, setThermo } from './scene/thermo.js';
 import { flyFrom } from './ui/fly.js';
 
 // ---------- Verdrahtung: wer reagiert worauf ----------
@@ -102,6 +103,8 @@ BUS.on('atom:add', (d) =>
     play('flinch');
     profSay('Huch! Ich war wach!', 1600);
   });
+// Thermometer
+BUS.on('reaction:start', (r) => setThermo(r.en)).on('beaker:reset', () => resetThermo());
 // Tafel
 BUS.on('reaction:start', (r) => {
   if (r.eq) boardWrite(r.eq, r.eq2 || '');

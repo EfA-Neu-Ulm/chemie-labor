@@ -1,5 +1,5 @@
 // Chemie-Labor – Offline-Cache. Bei Updates VERSION erhöhen.
-const VERSION = 'chemielabor-v11';
+const VERSION = 'chemielabor-v12';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

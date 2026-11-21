@@ -40,12 +40,14 @@ src/
     reactions.js       Reaktionen RX[] zwischen Stoffen inkl. Gerätebedingungen q[]
     missions.js        Aufträge MS[] und Flammenfarben FLM
     valences.js        Wertigkeiten, berechenbare Stoffe, Legierungen
+    thermo.js          Stoffdaten: Bildungsenthalpie ΔfH°, Zustand, Löslichkeit, Gefahren (TH)
+                       + ausgeglichene Gleichung und ΔH jeder Reaktion (RXT)
 
   chem/logic.js        REINE Chemie-Logik ohne DOM: Rezepte, Geräte-Bedingungen, Mischungen, Flammenfarbe
                        → hier landet neue Chemie-Regel-Logik, getestet in tests/unit/logic.test.js
   chem/engine.js       Ablauf für beliebige Mischungen (nutzt logic.js, steuert Anzeige und Animation)
   game/                Spielablauf: Reaktionen, Aufträge, Flammenprobe
-  scene/               Alles Sichtbare im Labor: Becherglas, Effekte, Geräte, Regal, Tafel
+  scene/               Alles Sichtbare im Labor: Becherglas, Effekte, Geräte, Regal, Tafel, Thermometer
   prof/                Der Professor
     skeleton.js        Arme mit Ellbogen (inverse Kinematik), Körpertransformation
     gestures.js        Gesten-Tabelle GEST (Einfüllen, Rühren, Werfen …)
@@ -77,10 +79,13 @@ src/
 
 ## Rezepte: So fügst du etwas hinzu
 
-**Neue Verbindung** – Eintrag in `R` in `data/substances.js`:
+**Neue Verbindung** – Eintrag in `R` in `data/substances.js` **und** Stoffdaten in `TH` in `data/thermo.js`:
 ```js
-{ f: 'NaBr', n: 'Natriumbromid', c: '#f4f4f4', x: 'crystal', d: 'Kurzer Fakt …' }
+{ f: 'NaBr', n: 'Natriumbromid', c: '#f4f4f4', x: 'crystal', d: 'Kurzer Fakt …' }   // substances.js
+NaBr: [-361.1, 's', 1, ''],   // thermo.js: ΔfH° in kJ/mol, Zustand, Löslichkeit, Gefahren
 ```
+Lässt du `x` weg, wählt `autoFx()` den Effekt aus den Daten (stark exotherm → Feuer/Blitz, endotherm → Frost …).
+Unbekannte ΔfH° als `null` eintragen – niemals schätzen; das Spiel zeigt dann nur exo/endo.
 `x` ist der Effekt (bubble, foam, boil, fire, boom, flash, thermite, smoke, crystal, heat, glow, zip, column, coat, calm).
 Neue Elemente zuerst in `data/elements.js` ergänzen.
 
@@ -89,6 +94,8 @@ Neue Elemente zuerst in `data/elements.js` ergänzen.
 { n: 'Name', i: ['Zutat1', 'Zutat2'], p: ['Produkt1', 'Produkt2'], q: ['h','k'], c: '#farbe', x: 'smoke', d: 'Text' }
 ```
 `q` = benötigte Geräte: `h` Brenner, `c` Kältebad, `k` Katalysator, `p` Druckkessel, `u` UV-Lampe.
+Dazu in `RXT` (`data/thermo.js`) die ausgeglichene Gleichung und ΔH: `'Name': ['2 H2 + O2 → 2 H2O', -572]`.
+`npm test` prüft automatisch, dass jede Gleichung ausgeglichen ist und jeder Stoff Daten hat.
 Feinschliff für Animation/Farben über `OVX` (Reaktionen) bzw. `OVR` (Verbindungen).
 
 **Neue Professor-Geste** – Eintrag in `GEST` in `prof/gestures.js`:

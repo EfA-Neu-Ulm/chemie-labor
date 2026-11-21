@@ -118,3 +118,14 @@ h2.sec{font-size:24px;margin:30px 0 12px}
 .bub{animation:rise 2.2s linear infinite}
 .card.in{animation:pop .35s ease-out}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Energie-Kasten, Steckbrief, Gefahren */
+.energy{display:flex;gap:10px;align-items:flex-start;margin:10px 0;padding:10px 12px;border-radius:12px;background:#0d2622;border:1px solid var(--line)}
+.energy.exo{border-color:#ff7a45}.energy.endo{border-color:#5aa8ff}
+.energy .tico{flex:none;width:10px;height:30px;border-radius:5px;margin-top:2px;background:linear-gradient(to top,#ff5a4f 55%,#e8f4f2 55%)}
+.energy.endo .tico{background:linear-gradient(to top,#5aa8ff 25%,#e8f4f2 25%)}.energy.neutral .tico{background:linear-gradient(to top,#9fb7b0 40%,#e8f4f2 40%)}
+.energy .bal{font:600 15px/1.35 Fredoka,Nunito,sans-serif}.energy .bal sub{font-size:.65em}
+.energy .dh{color:var(--acc2);white-space:nowrap;margin-left:4px}
+.energy p{margin:4px 0 0}
+.facts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--soft);margin:-4px 0 10px}
+.hz{border:1px solid var(--c);color:var(--c);border-radius:999px;padding:1px 8px;font-weight:800;font-size:12px;white-space:nowrap}

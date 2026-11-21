@@ -190,6 +190,25 @@ export function step(dt) {
       state.S.glow = 1;
     }
     if (p === 'smoke') for (let i = cnt(22, dt); i--;) smk(U(78, 162), sy - 2, state.S.sc, 0.55);
+    if (p === 'frost') {
+      // endotherm: das Glas kühlt ab, Reif wächst an den Wänden, kalter Nebel sinkt herab
+      state.S.frost = cl(t / 2.2);
+      for (let i = cnt(9, dt); i--;)
+        state.P.push({
+          k: 'smk',
+          x: U(55, 185),
+          y: U(26, 40),
+          vx: U(-6, 6),
+          vy: U(8, 20),
+          r: U(5, 9),
+          g: 7,
+          l: 0,
+          m: U(1.6, 2.6),
+          c: '#dff4ff',
+          a: 0.28,
+        });
+      for (let i = cnt(8, dt); i--;) spk(U(66, 174), U(sy + 4, 196));
+    }
     if (p === 'heat' || p === 'boil') {
       for (let i = cnt(16, dt); i--;) smk(U(80, 160), sy - 2, '#ffffff', 0.3, U(1.4, 2.2), U(4, 7));
       state.S.glow = 1;
@@ -422,6 +441,7 @@ export function drawFx() {
     const ga =
       p === 'glow' ? 0.45 + 0.2 * Math.sin(t * 3) : state.S.glow * (p === 'heat' ? 0.5 : p === 'boil' ? 0.2 : 0.35);
     if (ga > 0) blob(120, sy + 60, 110, p === 'glow' ? state.S.c : p === 'heat' ? state.S.hc : '#ff9a3c', ga);
+    if (state.S.frost) blob(120, sy + 50, 100, '#9fd7ff', 0.35 * state.S.frost);
     if (p === 'coat') {
       g.fillStyle = rgba($('liq').getAttribute('fill'), 0.3);
       g.fillRect(114, sy, 10, 200);
@@ -467,6 +487,25 @@ export function drawFx() {
         g.stroke();
       }
   });
+  if (state.S.frost) {
+    // Reif an der Glaswand
+    const fa = state.S.frost;
+    g.strokeStyle = rgba('#f4fbff', 0.85 * fa);
+    g.lineWidth = 0.8;
+    for (let i = 0; i < 44; i++) {
+      const side = i % 2,
+        y = 36 + rnd(i + 600) * 160,
+        x = side ? 176 - rnd(i + 700) * 4 : 64 + rnd(i + 700) * 4,
+        r = (2 + rnd(i + 800) * 3.5) * Math.min(1, fa * 1.4);
+      g.beginPath();
+      for (let a = 0; a < 3; a++) {
+        const an = (a * Math.PI) / 3 + rnd(i + 900);
+        g.moveTo(x - Math.cos(an) * r, y - Math.sin(an) * r);
+        g.lineTo(x + Math.cos(an) * r, y + Math.sin(an) * r);
+      }
+      g.stroke();
+    }
+  }
   if (state.S.col > 0) {
     const top = sy - state.S.col * (sy + 40);
     g.fillStyle = '#1b1715';

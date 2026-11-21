@@ -1,15 +1,16 @@
 // Chemie-Engine: beliebige Mischungen auswerten
 import { RM, eqTerm, fmt, hx, list, uni } from '../util.js';
 import { col, nm } from '../data/substances.js';
+import { props } from '../data/thermo.js';
 import { save, state, total } from '../state.js';
 import { BUS } from '../core/bus.js';
-import { analyze, leftText, mixtureInfo } from './logic.js';
+import { analyze, autoFx, formationEnergy, leftText, mixtureInfo } from './logic.js';
 import { mev } from '../game/missions.js';
 import { effect } from '../game/reactions.js';
 import { bondThen } from '../scene/beaker.js';
 import { boardWrite } from '../scene/board.js';
 import { SHH } from '../scene/shelf.js';
-import { later, say } from '../ui/cards.js';
+import { energyHtml, factsHtml, later, say } from '../ui/cards.js';
 import { renderLex } from '../ui/lexicon.js';
 
 export function reactPartial() {
@@ -64,11 +65,20 @@ export function reactPartial() {
   const ratio = Object.keys(main.c.c2)
     .map((e) => (main.c.c2[e] > 1 ? main.c.c2[e] + ' ' : '') + e)
     .join(' : ');
+  const ef = formationEnergy(A.prod.map((q) => ({ f: q.c.f, k: q.k }))),
+    en = {
+      ...ef,
+      per:
+        A.prod.length > 1
+          ? 'Bildung aller entstandenen Stoffe aus den Elementen'
+          : `Bildung von ${main.k} mol ${main.c.n} aus den Elementen`,
+    };
+  const mainDH = (props(main.c.f) || {}).dH;
   const pr = {
     f: mr.f,
     n: mr.n,
     c: mr.c,
-    x: mr.x,
+    x: main.c.r ? mr.x : autoFx(main.c.f, mainDH),
     a: mr.a,
     fc: mr.fc,
     sc: mr.sc,
@@ -83,6 +93,7 @@ export function reactPartial() {
     () => {
       effect({
         ...pr,
+        en,
         keep: Object.keys(A.left).length > 0,
         eq: inp + ' → ' + out,
         eq2: list(names),
@@ -93,7 +104,7 @@ export function reactPartial() {
         say(`${newF.length ? '<span class="badge">Neu entdeckt!</span>' : ''}<div class="formula">${A.prod.map((q) => (q.k > 1 ? q.k + ' × ' : '') + fmt(q.c.f)).join(' + ')}</div><h2>Ergebnis: ${list(names)}</h2>
       ${A.prod.length > 1 ? `<p>Es entsteht mehr als ein Stoff: ${A.prod.map((q) => `${q.k > 1 ? q.k + ' × ' : ''}${q.c.n}`).join(', ')}.</p>` : ''}
       ${lt.lines.length || lt.alloy ? `<p><b>Übrig:</b> ${lt.alloy ? `${lt.alloy[0]} aus den restlichen Metallen. ` : ''}${lt.lines.join(' ')}</p><p class="muted">${main.c.n} braucht die Atome genau im Verhältnis ${ratio} – was nicht passt, bleibt übrig.</p>` : ''}
-      <p>${mr.d}</p>${main.c.gen && !main.c.r ? '<p class="muted">Dieser Stoff ist im Labor nicht als eigene Entdeckung hinterlegt – das Spiel hat ihn aus den Wertigkeiten der Elemente berechnet.</p>' : ''}${mh}`);
+      ${factsHtml(main.c.f)}<p>${mr.d}</p>${energyHtml(en)}${main.c.gen && !main.c.r ? '<p class="muted">Dieser Stoff ist im Labor nicht als eigene Entdeckung hinterlegt – das Spiel hat ihn aus den Wertigkeiten der Elemente berechnet.</p>' : ''}${mh}`);
       });
     },
   );

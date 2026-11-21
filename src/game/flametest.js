@@ -8,7 +8,7 @@ import { flameColor } from '../chem/logic.js';
 import { mev, tryMis } from './missions.js';
 import { ptm } from '../prof/professor.js';
 import { startFx } from '../scene/fx.js';
-import { later, say, show } from '../ui/cards.js';
+import { later, say } from '../ui/cards.js';
 
 export function flameTest() {
   if (!state.burner) return;
