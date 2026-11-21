@@ -1,0 +1,148 @@
+// Reaktions-Ablauf: Rezepte erkennen, Effekt starten
+import { $, RM, ink, list, uni } from '../util.js';
+import { isEl } from '../data/elements.js';
+import { CND, DN, RX } from '../data/reactions.js';
+import { RF, fmtP } from '../data/substances.js';
+import { save, state, total } from '../state.js';
+import { BUS } from '../core/bus.js';
+import { reactMixture, reactPartial } from '../chem/engine.js';
+import { matchRecipe, same, selectReaction } from '../chem/logic.js';
+import { mev, tryMis } from './missions.js';
+import { PRF, ptm } from '../prof/professor.js';
+import { bondThen, bubbles } from '../scene/beaker.js';
+import { act } from '../scene/devices.js';
+import { startFx } from '../scene/fx.js';
+import { SHH } from '../scene/shelf.js';
+import { later, say, show } from '../ui/cards.js';
+import { renderLex } from '../ui/lexicon.js';
+
+export function effect(r) {
+  const lab = $('lab');
+  lab.dataset.done = 1;
+  if (r.keep)
+    state.AT.forEach((a) => {
+      if (a.mode === 'bond') {
+        a.el.style.transition = 'opacity .6s';
+        a.el.style.opacity = 0;
+      }
+    });
+  else $('atoms').style.opacity = 0;
+  bubbles(false);
+  const b = $('bigf');
+  b.textContent = uni(r.f);
+  b.setAttribute('font-size', r.f.length > 8 ? 22 : 34);
+  b.setAttribute('fill', ink(r.c));
+  b.style.opacity = 0;
+  clearTimeout(effect.bt);
+  effect.bt = setTimeout(
+    () => {
+      b.style.opacity = 0.92;
+    },
+    RM ? 0 : 3200,
+  );
+  startFx(r);
+  if (['boom', 'thermite'].includes(r.a || r.x)) {
+    lab.classList.remove('shake');
+    void lab.offsetWidth;
+    lab.classList.add('shake');
+  }
+  say('<h2>Reaktion läuft …</h2><p class="muted">Beobachte das Becherglas.</p>');
+  state.reacted = true;
+  PRF.tm.forEach(clearTimeout);
+  PRF.tm = [];
+  BUS.emit('reaction:start', r);
+  const pz = r.a || r.x,
+    bang = pz === 'boom' ? 60 : pz === 'thermite' ? 350 : pz === 'zip' && !r.fc ? 3050 : -1;
+  if (bang >= 0 && !RM) ptm(() => BUS.emit('reaction:bang', r), bang);
+  else ptm(() => BUS.emit('reaction:success', r), RM ? 0 : 1000);
+}
+export function react() {
+  state.reacted = false;
+  reactCore();
+  if (!state.reacted && total()) BUS.emit('react:fail');
+}
+export function reactCore() {
+  const n = total();
+  if (!n) {
+    say('<h2>Leeres Becherglas</h2><p class="muted">Wirf zuerst ein paar Elemente hinein.</p>');
+    return;
+  }
+  tryMis();
+  if (Object.keys(state.mix).some((s) => !isEl(s)) || RX.some((x) => same(x.i, Object.keys(state.mix))))
+    return reactRx();
+  const hit = matchRecipe(state.mix),
+    r = hit && hit.r,
+    k = hit ? hit.k : 1;
+  if (r) {
+    const isNew = !state.found.has(r.f);
+    state.found.add(r.f);
+    if (isNew && !RM) SHH.add(r.f);
+    save();
+    const mh = mev(['c:' + r.f]);
+    say('<h2>Atome finden sich …</h2><p class="muted">Beobachte das Becherglas.</p>');
+    const eq =
+      Object.keys(r.c2)
+        .map((e) => (state.mix[e] > 1 ? state.mix[e] + ' ' : '') + e)
+        .join(' + ') +
+      ' → ' +
+      (k > 1 ? k + ' ' : '') +
+      uni(r.f);
+    bondThen(r, k, () => {
+      effect({
+        ...r,
+        eq,
+        eq2: r.n,
+        shelf: r.f,
+        shelfNew: isNew,
+      });
+      later(() => {
+        show(r, k, isNew);
+        $('out').insertAdjacentHTML('beforeend', mh);
+      });
+    });
+    renderLex();
+    return;
+  }
+  reactPartial();
+}
+export const have = (t) => isEl(t) || state.found.has(t);
+export function reactRx() {
+  const toks = Object.keys(state.mix);
+  const { r, best } = selectReaction(toks, act);
+  if (!r && best) {
+    reactMixture(toks, `Mit ${list(best.q.map((k) => DN[k]))} würde hier eine echte Reaktion ablaufen.`);
+    return;
+  }
+  if (r) {
+    const isNew = !state.rxFound.has(r.n);
+    state.rxFound.add(r.n);
+    const bonus = r.p.filter((p) => RF[p] && !state.found.has(p));
+    bonus.forEach((p) => state.found.add(p));
+    save();
+    const mh = mev(['r:' + r.n, ...r.p.map((p) => 'c:' + p)]);
+    say('<h2>Stoffe treffen sich …</h2><p class="muted">Beobachte das Becherglas.</p>');
+    const pf = r.p.find((x) => RF[x]);
+    if (pf && bonus.includes(pf) && !RM) SHH.add(pf);
+    const eq = r.i.map(uni).join(' + ') + ' → ' + r.p.map((t) => (/^[A-Z]/.test(t) ? uni(t) : t)).join(' + '),
+      eq2 = r.n + (r.q.length ? ' · ' + r.q.map((k) => CND[k]).join(', ') : '');
+    bondThen({}, 1, () => {
+      effect({
+        ...r,
+        f: r.p[0],
+        eq,
+        eq2,
+        shelf: pf,
+        shelfNew: bonus.includes(pf),
+      });
+      later(() =>
+        say(
+          mh +
+            `${isNew ? '<span class="badge">Neue Reaktion!</span>' : ''}<h2>${r.n}</h2><div class="eq">${r.i.map(fmtP).join(' + ')}<span class="ar">→</span>${r.p.map(fmtP).join(' + ')}</div><p>${r.d}</p>${r.w ? '<div class="warn"><b>Wichtig im echten Leben:</b> Genau deshalb steht auf Reinigern „nicht mit anderen Produkten mischen“. Chlorreiniger und saure Reiniger (z. B. WC-Reiniger) niemals zusammen verwenden.</div>' : ''}${bonus.length ? `<p class="muted">Nebenbei entdeckt: ${bonus.map((p) => RF[p].n).join(', ')}</p>` : ''}`,
+        ),
+      );
+    });
+    renderLex();
+    return;
+  }
+  reactMixture(toks);
+}

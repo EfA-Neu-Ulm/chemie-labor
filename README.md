@@ -1,0 +1,137 @@
+# Chemie-Labor
+
+Elemente ins Becherglas werfen, Geräte zuschalten, Reaktionen entdecken – mit animiertem Professor, Kreidetafel, Regal und Sound.
+
+## Loslegen
+
+```bash
+npm install
+npm run dev        # Entwicklungsserver mit Live-Neuladen (http://localhost:5173)
+npm run build      # erzeugt dist/index.html – eine einzige Datei mit allem drin
+npm test           # Unit-Tests der Chemie-Logik und Spieldaten (ohne Browser, < 1 s)
+npm run test:watch # dasselbe, läuft bei jeder Änderung automatisch neu
+npm run test:e2e   # Rauchtest im echten Browser gegen dist/ (einmalig: npx playwright install chromium)
+npm run check      # alles zusammen: Unit-Tests → Build → Rauchtest
+```
+
+Mit eigenem Chrome statt Playwright-Download:
+`CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm run test:e2e`
+
+`dist/` ist zugleich die Web-App: Inhalt auf einen https-Webspace laden, dann auf dem Handy „Zum Home-Bildschirm“.
+Bei jedem Update in `public/sw.js` die `VERSION` hochzählen, sonst zeigen manche Handys noch die alte Version.
+
+## Aufbau in einem Satz
+
+Die **Spiellogik meldet Ereignisse** über den Bus (`core/bus.js`), **Szene, Professor, Ton, Tafel und Regal hören zu** (`wiring.js`).
+Alles, was sich zur Laufzeit ändert, liegt zentral in `state` (`state.js`).
+
+```
+src/
+  main.js              Einstieg: Oberfläche aufbauen, Buttons verbinden, starten
+  wiring.js            Wer reagiert auf welches Ereignis (Professor, Tafel, Ton …)
+  state.js             Zentraler Spielzustand + Speichern/Laden (localStorage)
+  loop.js              Animationsschleife: tick() → Professor, Atome, Effekte → draw()
+  util.js              Helfer: $(), Farben, Zufall, Formatierung
+  core/bus.js          Ereignis-Bus (on/emit)
+
+  data/                Reine Daten – hier entsteht der meiste neue Inhalt
+    elements.js        Elemente (Ordnungszahl, Symbol, Name, Gruppe)
+    substances.js      Verbindungen R[] (Formel, Name, Farbe, Effekt, Text) + Eigenschaften
+    reactions.js       Reaktionen RX[] zwischen Stoffen inkl. Gerätebedingungen q[]
+    missions.js        Aufträge MS[] und Flammenfarben FLM
+    valences.js        Wertigkeiten, berechenbare Stoffe, Legierungen
+
+  chem/logic.js        REINE Chemie-Logik ohne DOM: Rezepte, Geräte-Bedingungen, Mischungen, Flammenfarbe
+                       → hier landet neue Chemie-Regel-Logik, getestet in tests/unit/logic.test.js
+  chem/engine.js       Ablauf für beliebige Mischungen (nutzt logic.js, steuert Anzeige und Animation)
+  game/                Spielablauf: Reaktionen, Aufträge, Flammenprobe
+  scene/               Alles Sichtbare im Labor: Becherglas, Effekte, Geräte, Regal, Tafel
+  prof/                Der Professor
+    skeleton.js        Arme mit Ellbogen (inverse Kinematik), Körpertransformation
+    gestures.js        Gesten-Tabelle GEST (Einfüllen, Rühren, Werfen …)
+    statemachine.js    Leerlauf → Gähnen → Kaffee → Schlaf
+    body.js            Blick, Kopfneigung, Körper
+    professor.js       Gesicht, Sprechblase, Ruß, Pult-Knöpfe
+  ui/                  Ergebniskarte, Lexikon, fliegende Kacheln
+  audio/sound.js       Synthetischer Sound (Web Audio, keine Dateien)
+```
+
+## Ereignisse
+
+| Ereignis | Wann | Ausgelöst in |
+|---|---|---|
+| `atom:add` | Element/Stoff ins Glas | scene/beaker.js |
+| `beaker:reset` | Glas geleert | scene/beaker.js |
+| `bond:start` | Atome verbinden sich, Professor rührt | scene/beaker.js |
+| `reaction:start` | Reaktion beginnt (Daten: Stoff/Reaktion inkl. `eq`, `shelf`) | game/reactions.js |
+| `reaction:bang` | Es knallt | game/reactions.js |
+| `reaction:success` | Reaktion gelungen | game/reactions.js |
+| `react:fail` | Glas leer o. Ä. | game/reactions.js |
+| `mix:result` | Kein neuer Stoff (Gemisch/Legierung) | chem/engine.js |
+| `device:toggle` | Gerät an/aus | main.js |
+| `flame:test`, `flame:shown` | Flammenprobe | game/flametest.js |
+| `mission:done` | Auftrag erfüllt | game/missions.js |
+| `jar:tap` | Glas im Regal angetippt | main.js |
+| `shelf:toss` | Professor wirft Glas ins Regal | prof/gestures.js |
+| `prof:yawn`, `prof:sip`, `prof:snore`, `prof:wake`, `prof:clean` | Professor-Momente | prof/… |
+
+## Rezepte: So fügst du etwas hinzu
+
+**Neue Verbindung** – Eintrag in `R` in `data/substances.js`:
+```js
+{ f: 'NaBr', n: 'Natriumbromid', c: '#f4f4f4', x: 'crystal', d: 'Kurzer Fakt …' }
+```
+`x` ist der Effekt (bubble, foam, boil, fire, boom, flash, thermite, smoke, crystal, heat, glow, zip, column, coat, calm).
+Neue Elemente zuerst in `data/elements.js` ergänzen.
+
+**Neue Reaktion zwischen Stoffen** – Eintrag in `RX` in `data/reactions.js`:
+```js
+{ n: 'Name', i: ['Zutat1', 'Zutat2'], p: ['Produkt1', 'Produkt2'], q: ['h','k'], c: '#farbe', x: 'smoke', d: 'Text' }
+```
+`q` = benötigte Geräte: `h` Brenner, `c` Kältebad, `k` Katalysator, `p` Druckkessel, `u` UV-Lampe.
+Feinschliff für Animation/Farben über `OVX` (Reaktionen) bzw. `OVR` (Verbindungen).
+
+**Neue Professor-Geste** – Eintrag in `GEST` in `prof/gestures.js`:
+```js
+winken: { arms: [2], pri: 30, dur: 1.5,
+  pose(u) { const k = hump(u, .3, 1.2, .3); return { 2: { a: 80 - 150 * k + Math.sin(u * 20) * 10 * k, l: 85 } }; },
+  tilt: u => 5 * hump(u, .3, 1.2, .3) },
+```
+Dann in `wiring.js` an ein Ereignis hängen: `BUS.on('mission:done', () => play('winken'))`.
+`pose` liefert pro Arm Winkel `a` und Abstand `l` der Hand zur Schulter – den Ellbogen rechnet `skeleton.js` aus.
+Höhere `pri` gewinnt, wenn zwei Gesten denselben Arm wollen. `at: [[zeit, fn]]` löst zu Zeitpunkten etwas aus.
+
+**Neuer Professor-Zustand** – Eintrag in `SM.T` in `prof/statemachine.js` (`after`, `next`, `enter`, `update`, `exit`).
+
+**Neuer Sound** – Funktion in `audio/sound.js` (Bausteine `tone()` und `noise()`), dann in `wiring.js` mit `BUS.on(…)` verbinden.
+
+**Neuer Effekt** – im Canvas-Teil `scene/fx.js`: Partikel in `step()` erzeugen, in `drawFx()` zeichnen.
+
+## Leistung
+
+Die Animationsschleife (`loop.js`) passt ihre Bildrate an, damit das Handy-Akku geschont wird:
+
+| Modus | Bilder/s | Wann |
+|---|---|---|
+| aktiv | 60 | Reaktion, Geste, fallende Gläser, Tafel schreibt … (`mode()` in loop.js) |
+| brenner | 30 | Brenner an, sonst Ruhe (Flamme flackert) |
+| ruhig | 20 | nichts los |
+| schlaf | 8 | Professor schläft |
+
+Im Ruhezustand wartet die Schleife per Timer statt jedes Bildschirmbild anzufordern; `kick()` weckt sie sofort.
+Wichtig für neue Animationen: Was flüssig laufen soll, muss in `mode()` als „aktiv“ zählen – Gesten (`play()`) tun das automatisch.
+Weitere Regeln: SVG-Attribute pro Bild nur über `setA()` setzen (schreibt nur bei echter Änderung),
+weiche Leuchtpartikel über `blob()` (vorgerechnete Sprites), Pixeldichte der Effekt-Ebene ist auf 2× begrenzt.
+
+**Leistungsanzeige:** Doppelklick/Doppeltipp auf die Überschrift „Chemie-Labor“ (oder Adresse mit `#fps`)
+zeigt Bilder/s, Rechenzeit pro Bild und Modus.
+
+## Debuggen
+
+Im Browser-Konsolenfenster: `__lab.state` zeigt den kompletten Spielzustand, `__lab.frames` die gezeichneten Bilder.
+
+## Git (einmalig)
+
+```bash
+git init && git add -A && git commit -m "Chemie-Labor: Ausgangsstand"
+```
