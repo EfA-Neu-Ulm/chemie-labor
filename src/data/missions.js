@@ -165,4 +165,47 @@ export const MS = [
     h: 'Ein einzelnes C – dazu extreme Hitze und extremer Druck.',
     n: ['r:Diamant'],
   },
+  // --- Ketten: Produkte der Reaktionsregeln weiterverwenden (Schritt 3c) ---
+  {
+    t: 'Blaues Wunder',
+    d: 'Lass hellblaues Kupferhydroxid ausfallen.',
+    h: 'Kupfersulfat trifft auf eine Lauge.',
+    n: ['c:Cu(OH)2'],
+  },
+  {
+    t: 'Edel oder unedel?',
+    d: 'Lass ein Metall ein anderes aus seiner Salzlösung verdrängen.',
+    h: 'Zink oder Magnesium, dazu Kupfersulfat – und Wasser, damit sich die Ionen bewegen können.',
+    n: ['g:displace'],
+  },
+  {
+    t: 'Kettenreaktion',
+    d: 'Löse Zink in Salzsäure – und fälle aus dem Produkt Zinkhydroxid aus.',
+    h: 'Erst Zink + Salzsäure. Das Zinkchlorid landet im Regal – mische es dann mit Natronlauge.',
+    n: ['c:ZnCl2', 'c:Zn(OH)2'],
+  },
+  {
+    t: 'Chlorid-Detektiv',
+    d: 'Stelle Silbernitrat her und weise damit Chlorid-Ionen nach.',
+    h: 'Silber löst sich in Salpetersäure. Das Silbernitrat dann mit Kochsalz in Wasser geben.',
+    n: ['c:AgNO3', 'c:AgCl'],
+  },
+  {
+    t: 'Gipsabdruck',
+    d: 'Stelle Gips her.',
+    h: 'Kalk oder Branntkalk und Schwefelsäure.',
+    n: ['c:CaSO4'],
+  },
+  {
+    t: 'Grüner Stein',
+    d: 'Erzeuge Malachit – das Grün der alten Kupferdächer.',
+    h: 'Kupfersulfat und Natron, in Wasser.',
+    n: ['c:Cu2(OH)2CO3'],
+  },
+  {
+    t: 'Kalkwasserprobe',
+    d: 'Mache Löschkalk und weise damit Kohlenstoffdioxid nach.',
+    h: 'Branntkalk + Wasser ergibt Löschkalk. Dann CO₂ dazu – es wird trüb.',
+    n: ['c:Ca(OH)2', 'g:base-acidoxide'],
+  },
 ];

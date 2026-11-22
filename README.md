@@ -42,6 +42,8 @@ src/
     valences.js        Wertigkeiten, berechenbare Stoffe, Legierungen
     thermo.js          Stoffdaten: Bildungsenthalpie ΔfH°, Zustand, Löslichkeit, Gefahren (TH)
                        + ausgeglichene Gleichung und ΔH jeder Reaktion (RXT)
+    derived.js         Abgeleitete Stoffe RG[]: alles mit Stoffdaten, das nicht in R steht (Salze aus Regeln,
+                       berechnete Verbindungen) – sammelbar, mit Farbe und Text; hängen in RF, nicht in R
     ions.js            Ionen-Modell: Kationen/Anionen mit ΔfH°(aq), Säuren, Löslichkeitsregeln, Spannungsreihe
 
   chem/logic.js        REINE Chemie-Logik ohne DOM: Rezepte, Geräte-Bedingungen, Mischungen, Flammenfarbe
@@ -49,6 +51,7 @@ src/
   chem/engine.js       Ablauf für beliebige Mischungen (nutzt logic.js, steuert Anzeige und Animation)
   chem/rules.js        Allgemeine Reaktionsregeln (Säure + Metall, Neutralisation, Fällung, Verdrängung,
                        Verbrennung …) → ausgeglichene Gleichung, Ionengleichung, ΔH. Getestet in rules.test.js
+  chem/naming.js       Salzformeln (saltF) und systematische Namen (sysName) – ohne Abhängigkeit von R
   chem/balance.js      Gleichungen automatisch ausgleichen (Atome + Ladung), Formeln mit Klammern zerlegen
   game/                Spielablauf: Reaktionen, Aufträge, Flammenprobe
   scene/               Alles Sichtbare im Labor: Becherglas, Effekte, Geräte, Regal, Tafel, Thermometer
@@ -113,6 +116,13 @@ Feinschliff für Animation/Farben über `OVX` (Reaktionen) bzw. `OVR` (Verbindun
 und mit `mk({ lhs, rhs, aq, x, d, … })` eine Reaktion zurückgibt (Koeffizienten, Ionengleichung und ΔH rechnet `mk` selbst),
 `none('Grund')` für „passiert nichts“ oder `null`, wenn sie nicht zuständig ist. Dann in `RULES` einreihen – die Position ist die Priorität.
 `npm test` prüft alle ~900 Kombinationen: ausgeglichen (Atome und Ladung), jedes Produkt hat Stoffdaten, und Regeln widersprechen keinem Rezept.
+
+**Neuer abgeleiteter Stoff** – passiert automatisch: Sobald eine Formel in `TH` (`data/thermo.js`) steht und nicht in `R`,
+wird sie sammelbar. Name kommt aus `chem/naming.js`, Farbe und Text aus `data/derived.js` (`FACT` für Alltagsbezug, `COLOR` für Farbe).
+
+**Neuer Auftrag** – Eintrag in `MS` (`data/missions.js`). Ziele: `c:Formel` (Stoff herstellen), `r:Name` (Rezept),
+`f:Element` (Flammenfarbe), `g:regel` (eine Reaktionsregel auslösen, z. B. `g:displace`, `g:precip`).
+`npm test` prüft, dass jedes Ziel wirklich erreichbar ist – auch über Ketten aus abgeleiteten Stoffen.
 
 **Neues Ion** – in `CATION`/`ANION` (`data/ions.js`) mit Ladung und ΔfH°(aq); Löslichkeit in `soluble()`.
 

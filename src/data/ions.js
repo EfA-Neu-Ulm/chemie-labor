@@ -132,6 +132,9 @@ export const PPT_SPECIAL = {
   'Al|CO3': ['Al(OH)3', 'CO2'],
   'Fe3|CO3': ['Fe(OH)3', 'CO2'],
   'Fe3|HCO3': ['Fe(OH)3', 'CO2'],
+  'Fe3|S': ['FeS', 'S'], // Eisen(III) oxidiert Sulfid: schwarzes FeS und Schwefel
+  'Al|SO3': ['Al(OH)3', 'SO2'],
+  'Fe3|SO3': ['Fe(OH)3', 'SO2'], // vereinfacht: Hydrolyse (in echt läuft zusätzlich eine Redoxreaktion)
 };
 /** Hydrogencarbonat fällt nur mit diesen Kationen aus (Ca/Mg-Hydrogencarbonat bleibt gelöst). */
 export const HCO3_PPT = ['Cu', 'Zn', 'Fe2', 'Fe3', 'Al'];
@@ -149,4 +152,5 @@ export const PPT_COL = {
   FeS: '#2d2a28',
   Ag2O: '#5a4030',
   FeCO3: '#c9c3a8',
+  Ag3PO4: '#e8d34a', // gelb – Nachweis für Phosphat
 };

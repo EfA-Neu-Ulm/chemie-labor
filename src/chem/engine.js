@@ -1,6 +1,6 @@
 // Chemie-Engine: beliebige Mischungen auswerten
 import { RM, eqTerm, fmt, hx, list, uni } from '../util.js';
-import { col, nm } from '../data/substances.js';
+import { RF, col, nm } from '../data/substances.js';
 import { props } from '../data/thermo.js';
 import { save, state, total } from '../state.js';
 import { BUS } from '../core/bus.js';
@@ -40,22 +40,18 @@ export function reactPartial() {
   const main = A.prod[0],
     mr = main.c.r || main.c.gen,
     newF = [];
+  // sammelbar: klassische Stoffe (R) und abgeleitete Stoffe (RG, ebenfalls in RF)
+  const known = (q) => q.c.r || RF[q.c.f];
   A.prod.forEach((q) => {
-    if (q.c.r && !state.found.has(q.c.f)) {
+    if (known(q) && !state.found.has(q.c.f)) {
       state.found.add(q.c.f);
       newF.push(q.c.f);
     }
   });
-  const shelfF = main.c.r
-    ? main.c.f
-    : (
-        A.prod.find((q) => q.c.r) || {
-          c: {},
-        }
-      ).c.f;
+  const shelfF = known(main) ? main.c.f : (A.prod.find(known) || { c: {} }).c.f;
   if (shelfF && newF.includes(shelfF) && !RM) SHH.add(shelfF);
   save();
-  const mh = mev(A.prod.filter((q) => q.c.r).map((q) => 'c:' + q.c.f));
+  const mh = mev(A.prod.filter(known).map((q) => 'c:' + q.c.f));
   const out = A.prod
     .map((q) => eqTerm(q.k, q.c.f))
     .concat(Object.keys(A.left).map((e) => eqTerm(A.left[e], e)))
@@ -104,7 +100,7 @@ export function reactPartial() {
         say(`${newF.length ? '<span class="badge">Neu entdeckt!</span>' : ''}<div class="formula">${A.prod.map((q) => (q.k > 1 ? q.k + ' × ' : '') + fmt(q.c.f)).join(' + ')}</div><h2>Ergebnis: ${list(names)}</h2>
       ${A.prod.length > 1 ? `<p>Es entsteht mehr als ein Stoff: ${A.prod.map((q) => `${q.k > 1 ? q.k + ' × ' : ''}${q.c.n}`).join(', ')}.</p>` : ''}
       ${lt.lines.length || lt.alloy ? `<p><b>Übrig:</b> ${lt.alloy ? `${lt.alloy[0]} aus den restlichen Metallen. ` : ''}${lt.lines.join(' ')}</p><p class="muted">${main.c.n} braucht die Atome genau im Verhältnis ${ratio} – was nicht passt, bleibt übrig.</p>` : ''}
-      ${factsHtml(main.c.f)}<p>${mr.d}</p>${energyHtml(en)}${main.c.gen && !main.c.r ? '<p class="muted">Dieser Stoff ist im Labor nicht als eigene Entdeckung hinterlegt – das Spiel hat ihn aus den Wertigkeiten der Elemente berechnet.</p>' : ''}${mh}`);
+      ${factsHtml(main.c.f)}<p>${(RF[main.c.f] || mr).d}</p>${energyHtml(en)}${main.c.gen && !main.c.r ? `<p class="muted">Das Spiel hat diesen Stoff aus den Wertigkeiten der Elemente berechnet.${RF[main.c.f] ? ' Er steht jetzt in deinem Regal und kann weiterreagieren.' : ''}</p>` : ''}${mh}`);
       });
     },
   );

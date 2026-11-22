@@ -1,6 +1,7 @@
 // Verbindungen (Stoffliste), Formel-Parser, Stoff-Eigenschaften
 import { fmt } from '../util.js';
 import { CAT, ECOL, EL, isEl } from './elements.js';
+import { buildDerived } from './derived.js';
 
 export const col = (s) => {
   const e = EL.find((x) => x[1] === s);
@@ -457,6 +458,9 @@ export const parse = (s) => {
 R.forEach((r) => (r.c2 = parse(r.p || r.f)));
 export const RF = {};
 R.forEach((r) => (RF[r.f] = r));
+/** Abgeleitete Stoffe (Salze aus den Regeln, berechnete Verbindungen) – sammelbar, aber nicht Teil von R */
+export const RG = buildDerived(RF);
+RG.forEach((r) => (RF[r.f] = r));
 export const nm = (t) => (isEl(t) ? EL.find((x) => x[1] === t)[2] : RF[t] ? RF[t].n : t);
 export const fmtP = (t) => (/^[A-Z][a-z]?[\d(A-Z]/.test(t) || isEl(t) || RF[t] ? fmt(t) : t);
 // Gemische aus fertigen Stoffen

@@ -5,12 +5,13 @@ import { IONIC, nameOf, ruleReaction, saltF } from '../../src/chem/rules.js';
 import { EL } from '../../src/data/elements.js';
 import { soluble } from '../../src/data/ions.js';
 import { RX } from '../../src/data/reactions.js';
-import { R } from '../../src/data/substances.js';
+import { R, RG } from '../../src/data/substances.js';
 import { TH, props } from '../../src/data/thermo.js';
 
 const ALL = () => true;
 const NONE = () => false;
-const TOKENS = [...R.map((r) => r.f), ...EL.map((e) => e[1])];
+// Zutaten: klassische Stoffe, Elemente und die abgeleiteten Stoffe (die man ja auch weiterverwenden kann)
+const TOKENS = [...R.map((r) => r.f), ...RG.map((r) => r.f), ...EL.map((e) => e[1])];
 
 /** Alle Reaktionen, die die Regeln aus zwei Zutaten (mit und ohne Wasser) bilden können */
 function allReactions() {
@@ -89,7 +90,7 @@ describe('Salze bilden', () => {
 
 describe('Alle Regel-Reaktionen', () => {
   it('gibt es in nennenswerter Zahl', () => {
-    expect(REACTIONS.length).toBeGreaterThan(300);
+    expect(REACTIONS.length).toBeGreaterThan(3000);
   });
   it('sind ausgeglichen (Atome)', () => {
     for (const r of REACTIONS) expect(tally(r.rhs), r.eq).toEqual(tally(r.lhs));

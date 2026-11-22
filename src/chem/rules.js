@@ -2,7 +2,6 @@
 // Säure + Metall, Neutralisation, Fällung, Verdrängung, Verbrennung …
 // Reine Logik (kein DOM): Eingabe sind Stoff-Formeln, Ausgabe ist eine ausgeglichene Reaktion mit Ionengleichung und ΔH.
 import { gcd, list } from '../util.js';
-import { EL } from '../data/elements.js';
 import {
   ACID,
   ACID_NAME,
@@ -14,7 +13,6 @@ import {
   HCO3_PPT,
   METAL_COL,
   METAL_ION,
-  OXIDE,
   PPT_COL,
   PPT_SPECIAL,
   SERIES,
@@ -23,54 +21,18 @@ import {
 } from '../data/ions.js';
 import { RF } from '../data/substances.js';
 import { props } from '../data/thermo.js';
-import { COV } from '../data/valences.js';
 import { balance, comp, eqStr, ionStr } from './balance.js';
 import { dirOf } from './logic.js';
+import { IONIC, NAMES, elName, saltF, sysName } from './naming.js';
 
 // ---------- Formeln und Namen ----------
-const part = (x, n) => (n > 1 ? (x.poly ? `(${x.s})${n}` : x.s + n) : x.s);
-/** Formel eines Salzes aus Kation und Anion (Ladungen gleichen sich aus): Al + SO4 → Al2(SO4)3 */
-export function saltF(cat, an) {
-  const C = CATION[cat],
-    A = an === 'O' ? OXIDE : ANION[an],
-    g = gcd(C.q, A.q),
-    a = A.q / g,
-    b = C.q / g;
-  return A.pre ? part(A, b) + part(C, a) : part(C, a) + part(A, b);
-}
-const saltName = (cat, an) => CATION[cat].n + (an === 'O' ? OXIDE : ANION[an]).n;
-/** Alle Ionenverbindungen, die das Modell kennt: Formel → { cat, an } */
-export const IONIC = {};
-for (const cat in CATION) for (const an of [...Object.keys(ANION), 'O']) IONIC[saltF(cat, an)] ??= { cat, an };
+export { IONIC, saltF };
 const acidOf = (an) => Object.keys(ACID).find((k) => ACID[k].an === an);
-
-const NAMES = {
-  H2: 'Wasserstoff',
-  O2: 'Sauerstoff',
-  N2: 'Stickstoff',
-  H2O: 'Wasser',
-  CO2: 'Kohlenstoffdioxid',
-  NO2: 'Stickstoffdioxid',
-  SO2: 'Schwefeldioxid',
-  NH3: 'Ammoniak',
-  Na2CO3: 'Natriumcarbonat (Soda)',
-  CaSO4: 'Calciumsulfat (Gips)',
-  'Cu2(OH)2CO3': 'basisches Kupfercarbonat (Malachit)',
-  HClO: 'Hypochlorige Säure',
-  Cl2: 'Chlorgas',
-  Na2O: 'Natriumoxid',
-  K2O: 'Kaliumoxid',
-};
-const elName = (s) => (EL.find((e) => e[1] === s) || [])[2];
-/** Deutscher Name eines Stoffs (Spielname, Säure, systematischer Salzname …) */
+/** Deutscher Name eines Stoffs (feste Namen, Spielname, systematischer Name …) */
 export function nameOf(f) {
   if (NAMES[f]) return NAMES[f];
   if (RF[f]) return RF[f].n;
-  if (ACID_NAME[f]) return ACID_NAME[f];
-  if (IONIC[f]) return saltName(IONIC[f].cat, IONIC[f].an);
-  const cv = COV.find((c) => c[0] === f);
-  if (cv) return cv[1];
-  return elName(f) || f;
+  return sysName(f);
 }
 const ionName = (cat) => CATION[cat].n.replace(/-$/, '') + '-Ionen';
 
@@ -194,7 +156,10 @@ const insolubleSolid = (f) => {
  * Reaktion zusammenbauen: ausgleichen, Ionengleichung, Energie.
  * @returns {object|null} null, wenn sich die Gleichung nicht ausgleichen lässt (dann greift die Regel nicht)
  */
+/** Salze, die es in Wasser nicht gibt (zerfallen sofort) – eine Regel, die sie erzeugen würde, greift nicht. */
+const NO_SALT = ['Fe2(SO3)3', 'Fe2S3', 'Al2(SO3)3', 'Al2(CO3)3', 'Fe2(CO3)3', 'CuCO3'];
 function mk(o) {
+  if (o.aq && o.rhs.some((f) => NO_SALT.includes(f))) return null;
   const L0 = o.lhs.map((f) => ({ f })),
     R0 = o.rhs.map((f) => ({ f }));
   const k = balance(L0, R0);
@@ -455,7 +420,7 @@ function ammonium(a, b) {
 }
 
 function baseAcidOxide(a, b) {
-  if (a.c.t !== 'acox' || b.c.t !== 'ionic' || b.c.an !== 'OH') return null;
+  if (a.c.t !== 'acox' || b.c.t !== 'ionic' || b.c.an !== 'OH' || !b.c.sol) return null; // nur Laugen, keine festen Hydroxide
   const salt = saltF(b.c.cat, a.c.an),
     ppt = !soluble(b.c.cat, a.c.an);
   return mk({

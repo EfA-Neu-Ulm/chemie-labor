@@ -65,6 +65,13 @@ check('Regel: begründet, warum nichts passiert', out.includes('Warum nichts pas
 out = await mixAndReact(['CuO', 'H2SO4'], 3200);
 check('Regel: Metalloxid + Säure', out.includes('Kupfersulfat'), out.slice(0, 160));
 
+// Kette: Zink + Salzsäure (Rezept) → Zinkchlorid landet im Regal → mit Natronlauge weiter (Regel)
+out = await mixAndReact(['Zn', 'HCl'], 3200);
+check('Kette 1: Zinkchlorid wird sammelbar', (await page.locator('#stoffe .tile[data-s="ZnCl2"]').count()) === 1, out.slice(0, 120));
+out = await mixAndReact(['ZnCl2', 'NaOH'], 3200);
+check('Kette 2: Zinkhydroxid fällt aus', out.includes('Zinkhydroxid'), out.slice(0, 160));
+check('Lexikon zeigt abgeleitete Stoffe', (await page.locator('#glex .lx').count()) >= 3, await page.locator('#gsum').textContent());
+
 await page.click('.dev[data-d="h"]');
 await wait(500);
 check('Brenner geht an', await page.locator('.dev[data-d="h"].on').count() === 1);

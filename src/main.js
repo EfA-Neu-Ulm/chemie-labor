@@ -113,6 +113,10 @@ $('clear2').addEventListener('click', () => {
   addEventListener('resize', check);
 }
 $('ftest').addEventListener('click', flameTest);
+$('glex').addEventListener('click', (e) => {
+  const t = e.target.closest('.lx[data-g]');
+  if (t) show(RF[t.dataset.g], 1, false);
+});
 $('mis').addEventListener('click', (e) => {
   if (e.target.id === 'mh') {
     state.hintOpen = !state.hintOpen;

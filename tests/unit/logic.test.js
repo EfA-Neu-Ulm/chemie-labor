@@ -140,7 +140,8 @@ describe('Spieldaten sind stimmig', () => {
     for (const m of MS)
       for (const n of m.n) {
         const [typ, id] = n.split(':');
-        const ok = typ === 'c' ? !!RF[id] : typ === 'r' ? rx.has(id) : typ === 'f' ? !!FLM[id] : false;
+        // g: = Reaktionsregel – das prüft tests/unit/derived.test.js
+        const ok = typ === 'c' ? !!RF[id] : typ === 'r' ? rx.has(id) : typ === 'f' ? !!FLM[id] : typ === 'g';
         expect(ok, `Auftrag „${m.t}“: ${n}`).toBe(true);
       }
   });

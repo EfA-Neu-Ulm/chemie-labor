@@ -125,12 +125,12 @@ export function reactRx() {
   if (r) {
     const isNew = !state.rxFound.has(r.n);
     state.rxFound.add(r.n);
-    const bonus = r.p.filter((p) => RF[p] && !state.found.has(p));
+    const bonus = [...new Set(r.p.map(toF).filter((p) => p && !state.found.has(p)))];
     bonus.forEach((p) => state.found.add(p));
     save();
-    const mh = mev(['r:' + r.n, ...r.p.map((p) => 'c:' + p)]);
+    const mh = mev(['r:' + r.n, ...r.p.map(toF).filter(Boolean).map((p) => 'c:' + p)]);
     say('<h2>Stoffe treffen sich …</h2><p class="muted">Beobachte das Becherglas.</p>');
-    const pf = r.p.find((x) => RF[x]);
+    const pf = r.p.map(toF).find(Boolean);
     if (pf && bonus.includes(pf) && !RM) SHH.add(pf);
     const eq = r.i.map(uni).join(' + ') + ' → ' + r.p.map((t) => (/^[A-Z]/.test(t) ? uni(t) : t)).join(' + '),
       eq2 = r.n + (r.q.length ? ' · ' + r.q.map((k) => CND[k]).join(', ') : '');
@@ -176,7 +176,7 @@ export function reactRule(rr) {
   const bonus = rr.prods.map((p) => p.f).filter((f) => RF[f] && !state.found.has(f));
   bonus.forEach((f) => state.found.add(f));
   save();
-  const mh = mev(rr.prods.map((p) => 'c:' + p.f));
+  const mh = mev(['g:' + rr.rule, ...rr.prods.map((p) => 'c:' + p.f)]);
   const pf = bonus.includes(rr.main.f) ? rr.main.f : bonus[0] || (RF[rr.main.f] ? rr.main.f : undefined);
   if (pf && bonus.includes(pf) && !RM) SHH.add(pf);
   const en = {
@@ -206,4 +206,13 @@ export function reactRule(rr) {
     );
   });
   renderLex();
+}
+
+/** Produkt eines Rezepts als sammelbare Formel: „KOH (Kalilauge)“ → KOH, „Natriumacetat“ → CH3COONa */
+const BYNAME = Object.fromEntries(Object.values(RF).map((r) => [r.n, r.f]));
+export function toF(p) {
+  if (RF[p]) return p;
+  const head = p.split(/[ -]/)[0];
+  if (RF[head]) return head;
+  return BYNAME[p] || null;
 }
