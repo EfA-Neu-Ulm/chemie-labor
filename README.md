@@ -142,6 +142,15 @@ Höhere `pri` gewinnt, wenn zwei Gesten denselben Arm wollen. `at: [[zeit, fn]]`
 
 **Neuer Effekt** – im Canvas-Teil `scene/fx.js`: Partikel in `step()` erzeugen, in `drawFx()` zeichnen.
 
+## Layout
+
+- **Handy hochkant** (`max-width: 760px` + Hochformat): App-Layout aus `ui/layout.js`. Das Labor steht fest und groß oben,
+  darunter Reiter (Elemente, Stoffe, Geräte, Aufträge, Lexikon), die jeweils für sich scrollen. Ergebniskarten (`say()` mit `<h2>`)
+  gleiten als Blatt über den unteren Bereich; „Weiter mischen“ schließt es. `say(html, true)` tauscht nur den Inhalt.
+  Einige Elemente ziehen dafür um (`MOVES` in `ui/layout.js`) – beim Drehen kehren sie an ihren Platz zurück.
+- **Desktop und Querformat**: klassisches Layout, alles untereinander; das Labor dockt beim Scrollen oben an.
+- Der Rauchtest prüft beide Layouts.
+
 ## Leistung
 
 Die Animationsschleife (`loop.js`) passt ihre Bildrate an, damit das Handy-Akku geschont wird:

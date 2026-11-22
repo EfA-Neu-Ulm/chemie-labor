@@ -460,7 +460,7 @@ export function drawBeaker() {
             `<button class="chip${s === state.lastAdd ? ' pop' : ''}" data-s="${s}" style="background:${col(s)};color:${ink(col(s))}" aria-label="Ein ${s} entfernen">${isEl(s) ? s : fmt(s)}<span>×${state.mix[s]}</span> −</button>`,
         )
         .join('')
-    : '<div class="empty">Tippe unten auf Elemente, um sie ins Becherglas zu werfen.</div>';
+    : '<div class="empty">Tippe auf ein Element – es landet im Becherglas.</div>';
 }
 export function bubbles(on, c) {
   $('bubbles').innerHTML = on

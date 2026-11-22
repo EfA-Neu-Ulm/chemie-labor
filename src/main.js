@@ -20,6 +20,7 @@ import { act, setDev } from './scene/devices.js';
 import { intro, say, show } from './ui/cards.js';
 import { renderLex, tip } from './ui/lexicon.js';
 import { PERF, perfToggle } from './ui/perf.js';
+import { initLayout, isApp } from './ui/layout.js';
 
 $('els').innerHTML = EL.map(
   ([z, s, n, c]) =>
@@ -78,7 +79,7 @@ $('snd').addEventListener('click', () => setSnd(!SND.on));
 $('go2').addEventListener('click', react);
 $('clear2').addEventListener('click', () => {
   resetBeaker();
-  say(intro);
+  say(intro, true);
 });
 {
   const wrap = $('labwrap'),
@@ -86,6 +87,7 @@ $('clear2').addEventListener('click', () => {
   let ticking = false;
   const check = () => {
     ticking = false;
+    if (isApp()) return; // im App-Layout steht das Labor ohnehin fest und groß
     const r = wrap.getBoundingClientRect(),
       docked = lab.classList.contains('dock');
     const h = docked ? parseFloat(wrap.style.height) || r.height : r.height;
@@ -155,7 +157,7 @@ $('devs').addEventListener('click', (e) => {
 });
 $('clear').addEventListener('click', () => {
   resetBeaker();
-  say(intro);
+  say(intro, true);
 });
 $('tip').addEventListener('click', tip);
 $('reset').addEventListener('click', (e) => {
@@ -183,8 +185,9 @@ $('reset').addEventListener('click', (e) => {
   state.armed = false;
   e.target.textContent = 'Fortschritt zurücksetzen';
 });
+initLayout();
 setSnd(SND.on, true);
-say(intro);
+say(intro, true);
 drawBeaker();
 renderLex();
 renderMis();

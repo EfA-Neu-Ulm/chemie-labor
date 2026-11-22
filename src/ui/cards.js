@@ -1,5 +1,6 @@
 // Ergebniskarte und Texte
 import { $, RM, fmt } from '../util.js';
+import { onSay } from './layout.js';
 import { HAZ, STATE_NAME, props } from '../data/thermo.js';
 import { state } from '../state.js';
 
@@ -7,12 +8,14 @@ export const later = (f) => {
   clearTimeout(state.sayT);
   state.sayT = setTimeout(f, RM ? 0 : 900);
 };
-export function say(h) {
+/** Karte anzeigen. quiet = nur Inhalt tauschen, im App-Layout das Blatt nicht öffnen (z. B. Begrüßung). */
+export function say(h, quiet) {
   const o = $('out');
   o.classList.remove('in');
   void o.offsetWidth;
   o.innerHTML = h;
   o.classList.add('in');
+  onSay(h, quiet);
 }
 const kJ = (v) =>
   `${Math.abs(v) < 10 ? Math.abs(v).toLocaleString('de-DE', { maximumFractionDigits: 1 }) : Math.round(Math.abs(v)).toLocaleString('de-DE')} kJ`;

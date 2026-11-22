@@ -8,7 +8,8 @@ import path from 'path';
 
 const file = 'file://' + path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist/index.html');
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
-const page = await browser.newPage({ viewport: { width: 400, height: 900 } });
+// Klassisches Layout (Desktop); das Handy-Layout prüft der Block am Ende
+const page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 
@@ -81,6 +82,33 @@ check('Reaktion mit Gerät (Erdgasflamme)', out.includes('Erdgas') || out.includ
 const eq = await page.locator('#eq1').textContent();
 check('Tafel zeigt Gleichung', eq.includes('→'), eq);
 check('Keine Laufzeitfehler', errors.length === 0, errors.join(' | '));
+
+// ---------- Handy hochkant: App-Layout ----------
+const m = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+m.on('pageerror', (e) => errors.push(e.message));
+await m.goto(file);
+await m.evaluate(() => localStorage.setItem('chemlab-tab', 'els'));
+await m.reload();
+await m.waitForTimeout(500);
+check('Handy: App-Layout aktiv', await m.evaluate(() => document.documentElement.classList.contains('app')));
+const labH = await m.evaluate(() => document.getElementById('lab').getBoundingClientRect().height);
+check('Handy: Labor nimmt über die Hälfte des Bildschirms ein', labH > 844 * 0.5, labH);
+const pane = await m.evaluate(() => {
+  const p = document.getElementById('p-els');
+  p.scrollTop = 200;
+  return { top: p.scrollTop, page: window.scrollY };
+});
+check('Handy: Elemente scrollen, die Seite nicht', pane.top > 0 && pane.page === 0, JSON.stringify(pane));
+for (const s of ['H', 'H', 'O']) await m.click(`#els .tile[data-s="${s}"]`);
+await m.click('#go2');
+await m.waitForTimeout(3000);
+check('Handy: Ergebnis-Blatt öffnet sich', await m.locator('#out.open').count() === 1);
+await m.click('#sheetx');
+await m.waitForTimeout(400);
+check('Handy: Blatt schließt sich wieder', await m.locator('#out.open').count() === 0);
+await m.click('#tabs button[data-p="geraete"]');
+check('Handy: Reiter „Geräte“ zeigt die Geräte', await m.locator('#p-geraete.on .dev[data-d="h"]').isVisible());
+check('Handy: keine Laufzeitfehler', errors.length === 0, errors.join(' | '));
 
 await browser.close();
 console.log(failed ? `\n${failed} Prüfung(en) fehlgeschlagen` : '\nAlles grün.');
