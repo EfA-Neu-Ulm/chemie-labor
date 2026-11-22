@@ -16,7 +16,7 @@ export function say(h) {
 }
 const kJ = (v) =>
   `${Math.abs(v) < 10 ? Math.abs(v).toLocaleString('de-DE', { maximumFractionDigits: 1 }) : Math.round(Math.abs(v)).toLocaleString('de-DE')} kJ`;
-const balFmt = (b) => b.replace(/([A-Za-z)])(\d+)/g, '$1<sub>$2</sub>');
+export const balFmt = (b) => b.replace(/([A-Za-z)])(\d+)/g, '$1<sub>$2</sub>');
 /** Energie-Kasten: Gleichung mit ΔH, exo/endo in Worten. */
 export function energyHtml(en) {
   if (!en) return '';
@@ -46,3 +46,16 @@ export function show(r, k, isNew, en) {
 }
 export const intro =
   '<h2>Willkommen im Labor</h2><p>Wirf Elemente ins Becherglas und drück <b>Reagieren!</b> Die Menge zählt: Zweimal H und einmal O ergibt etwas ganz anderes als einmal H und einmal O.</p><p class="muted">Zum Einstieg: Was passiert mit Natrium und Chlor? Und was mit Wasserstoff und Sauerstoff?</p><p class="muted">Entdeckte Verbindungen landen unten unter „Deine Stoffe“. Mische sie weiter, um Reaktionen auszulösen. Manche brauchen Hitze – dafür gibt es den Bunsenbrenner.</p>';
+/** Gleichung als HTML: Indizes tiefgestellt, Pfeil hervorgehoben. */
+export const eqHtml = (e) => balFmt(e).replace(' → ', '<span class="ar">→</span>');
+/** Ergebniskarte für eine Reaktion aus den allgemeinen Regeln (chem/rules.js). */
+export function ruleHtml(rr, en, { isNew, bonus = [], idle = [] } = {}) {
+  const m = rr.main;
+  return `${isNew ? '<span class="badge">Neue Reaktion!</span>' : ''}<h2>${rr.title}</h2><div class="eq">${eqHtml(rr.eq)}</div>${
+    rr.net
+      ? `<div class="ionic"><b>Was wirklich passiert</b> – die Ionengleichung:<div>${eqHtml(rr.net)}</div>${rr.spect.length ? `<span class="muted">Zuschauer-Ionen (machen nicht mit): ${rr.spect.map(balFmt).join(', ')}</span>` : ''}</div>`
+      : ''
+  }<p>${rr.d}</p><p class="prodline"><span class="swatch" style="background:${m.ppt && rr.sc ? rr.sc : rr.c}"></span><span><b>${m.n}</b> (${fmt(m.f)})</span></p>${factsHtml(m.f)}${energyHtml(en)}${
+    idle.length ? `<p class="muted">Unbeteiligt geblieben: ${idle.join(', ')}.</p>` : ''
+  }${bonus.length ? `<p class="muted">Neu im Regal: ${bonus.join(', ')}</p>` : ''}<p class="muted rulenote">Abgeleitet aus der Regel „${rr.label}“ – kein festes Rezept.</p>`;
+}

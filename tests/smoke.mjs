@@ -31,7 +31,7 @@ await page.goto(file);
 // Vorwissen setzen, damit fertige Stoffe im Regal „Deine Stoffe“ stehen
 await page.evaluate(() => {
   localStorage.clear();
-  localStorage.setItem('chemlab', JSON.stringify(['NaCl', 'H2O', 'CH4', 'O2']));
+  localStorage.setItem('chemlab', JSON.stringify(['NaCl', 'H2O', 'CH4', 'O2', 'HCl', 'CuSO4', 'NaOH', 'CuO', 'H2SO4']));
 });
 await page.reload();
 await wait(400);
@@ -53,6 +53,17 @@ check('Legierung (Messing)', out.includes('Messing'), out.slice(0, 120));
 
 out = await mixAndReact(['NaCl', 'H2O']);
 check('Gemisch aus Stoffen (Lösung)', out.includes('Lösung'), out.slice(0, 120));
+
+// Allgemeine Reaktionsregeln (kein festes Rezept)
+out = await mixAndReact(['Mg', 'HCl'], 3200);
+check('Regel: Metall + Säure', out.includes('Magnesiumchlorid') && out.includes('Ionengleichung'), out.slice(0, 160));
+check('Regel-Zähler zählt', (await page.locator('#gcnt').textContent()) === '1');
+out = await mixAndReact(['CuSO4', 'NaOH'], 3200);
+check('Regel: Fällung', out.includes('Niederschlag') && out.includes('Kupfer(II)-hydroxid'), out.slice(0, 160));
+out = await mixAndReact(['Cu', 'HCl']);
+check('Regel: begründet, warum nichts passiert', out.includes('Warum nichts passiert') && out.includes('edler'), out.slice(0, 200));
+out = await mixAndReact(['CuO', 'H2SO4'], 3200);
+check('Regel: Metalloxid + Säure', out.includes('Kupfersulfat'), out.slice(0, 160));
 
 await page.click('.dev[data-d="h"]');
 await wait(500);

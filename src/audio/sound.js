@@ -274,6 +274,10 @@ export function sfx(p, o = {}) {
     // knisterndes Eis: helle Pings + feines Rauschen, das leiser wird
     pings(24, 3, bus, 0.05);
     noise(2.5, { type: 'highpass', f: 5000, vol: 0.05, att: 0.3, bus });
+  } else if (p === 'precip') {
+    // Fällung: weiches Rieseln, einzelne tiefe Pings beim Absinken
+    noise(3.2, { type: 'bandpass', f: 1800, vol: 0.05, att: 0.6, bus });
+    pings(12, 3.4, bus, 0.035);
   } else if (p === 'calm')
     noise(2.2, {
       f: 700,

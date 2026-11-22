@@ -110,7 +110,7 @@ export function reactPartial() {
   );
   renderLex();
 }
-export function reactMixture(toks, need) {
+export function reactMixture(toks, need, why) {
   state.reacted = true;
   const mi = mixtureInfo(toks);
   const cs = toks.map(col),
@@ -138,7 +138,7 @@ export function reactMixture(toks, need) {
     });
     later(() =>
       say(
-        `<h2>Ergebnis: ${mi.title}</h2><p>${mi.text}</p><p class="muted">Es entsteht kein neuer Stoff – die Teilchen bleiben, was sie sind, und lassen sich im Prinzip wieder trennen.</p>${need ? `<p><b>Übrigens:</b> ${need}</p>` : ''}`,
+        `<h2>Ergebnis: ${mi.title}</h2><p>${mi.text}</p><p class="muted">Es entsteht kein neuer Stoff – die Teilchen bleiben, was sie sind, und lassen sich im Prinzip wieder trennen.</p>${need ? `<p><b>${why ? 'Warum nichts passiert:' : 'Übrigens:'}</b> ${need}</p>` : ''}`,
       ),
     );
   });

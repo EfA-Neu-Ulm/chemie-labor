@@ -106,6 +106,10 @@ export function startFx(r) {
     sc: r.sc || r.c,
     fc: r.fc,
     hc: r.hc || '#ff9a3c',
+    rc: r.rc || '#8d98a3', // Metallstab (Verdrängung)
+    mc: r.mc || '#c4683a', // abgeschiedenes Metall
+    pcol: r.sc || '#f4f4f4', // Niederschlag
+    cloud: 0,
     from: liq.getAttribute('fill'),
     sy: +liq.getAttribute('y'),
     t: 0,
@@ -129,6 +133,7 @@ export function startFx(r) {
       column: 4.6,
       coat: 5,
       zip: 3.2,
+      precip: 4.4,
     }[state.S.p] || 3.8;
   if (state.S.p !== 'flametest') liq.setAttribute('opacity', 0.72);
   if (RM) {
@@ -228,6 +233,25 @@ export function step(dt) {
           l: 0,
           m: 30,
         });
+    if (p === 'precip') {
+      // Fällung: Die Lösung trübt sich schlagartig, dann sinken Flocken und bilden einen Bodensatz
+      state.S.cloud = cl(t / 0.5) * (1 - cl((t - 1.2) / 3));
+      if (t < 3.2)
+        for (let i = cnt(t < 1 ? 60 : 30, dt); i--;)
+          state.P.push({
+            k: 'cr',
+            x: U(70, 170),
+            y: U(sy + 4, 190),
+            vx: U(-3, 3),
+            vy: U(22, 42),
+            r: U(1.2, 2.4),
+            rot: U(0, 6),
+            l: 0,
+            m: 30,
+            c: state.S.pcol,
+            fl: 1,
+          });
+    }
     if (p === 'foam') state.S.foam = 1 - (1 - cl(t / 2.8)) ** 2;
     if (p === 'column') {
       state.S.col = 1 - (1 - cl((t - 0.4) / 3.4)) ** 2;
@@ -368,6 +392,8 @@ export function step(dt) {
             y: top,
             r: q.r,
             rot: q.rot,
+            c: q.c,
+            fl: q.fl,
           });
         q.l = q.m;
       }
@@ -419,7 +445,7 @@ export function drawFx() {
     t = state.S.t,
     p = state.S.p;
   if (p === 'coat') {
-    g.fillStyle = '#8d98a3';
+    g.fillStyle = state.S.rc;
     g.fillRect(114, -14, 10, 208);
     g.fillRect(106, -20, 26, 7);
     g.beginPath();
@@ -427,7 +453,7 @@ export function drawFx() {
     g.lineTo(124, 194);
     g.lineTo(119, 204);
     g.fill();
-    g.fillStyle = mixC('#8d98a3', '#c4683a', state.S.coat);
+    g.fillStyle = mixC(state.S.rc, state.S.mc, state.S.coat);
     g.fillRect(114, sy, 10, 194 - sy);
     g.beginPath();
     g.moveTo(114, 194);
@@ -442,6 +468,10 @@ export function drawFx() {
       p === 'glow' ? 0.45 + 0.2 * Math.sin(t * 3) : state.S.glow * (p === 'heat' ? 0.5 : p === 'boil' ? 0.2 : 0.35);
     if (ga > 0) blob(120, sy + 60, 110, p === 'glow' ? state.S.c : p === 'heat' ? state.S.hc : '#ff9a3c', ga);
     if (state.S.frost) blob(120, sy + 50, 100, '#9fd7ff', 0.35 * state.S.frost);
+    if (state.S.cloud > 0) {
+      g.fillStyle = rgba(state.S.pcol, 0.55 * state.S.cloud);
+      g.fillRect(0, sy, 240, 260);
+    }
     if (p === 'coat') {
       g.fillStyle = rgba($('liq').getAttribute('fill'), 0.3);
       g.fillRect(114, sy, 10, 200);
@@ -455,6 +485,15 @@ export function drawFx() {
     g.strokeStyle = 'rgba(255,255,255,.55)';
     g.lineWidth = 0.6;
     for (const q of [...state.S.pc, ...state.P.filter((q) => q.k === 'cr')]) {
+      if (q.fl) {
+        // Flocke (Niederschlag)
+        g.fillStyle = q.c;
+        g.beginPath();
+        g.arc(q.x, q.y, q.r, 0, 6.283);
+        g.fill();
+        g.fillStyle = state.S.c;
+        continue;
+      }
       g.save();
       g.translate(q.x, q.y);
       g.rotate(q.rot);

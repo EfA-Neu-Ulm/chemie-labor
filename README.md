@@ -42,10 +42,14 @@ src/
     valences.js        Wertigkeiten, berechenbare Stoffe, Legierungen
     thermo.js          Stoffdaten: Bildungsenthalpie ΔfH°, Zustand, Löslichkeit, Gefahren (TH)
                        + ausgeglichene Gleichung und ΔH jeder Reaktion (RXT)
+    ions.js            Ionen-Modell: Kationen/Anionen mit ΔfH°(aq), Säuren, Löslichkeitsregeln, Spannungsreihe
 
   chem/logic.js        REINE Chemie-Logik ohne DOM: Rezepte, Geräte-Bedingungen, Mischungen, Flammenfarbe
                        → hier landet neue Chemie-Regel-Logik, getestet in tests/unit/logic.test.js
   chem/engine.js       Ablauf für beliebige Mischungen (nutzt logic.js, steuert Anzeige und Animation)
+  chem/rules.js        Allgemeine Reaktionsregeln (Säure + Metall, Neutralisation, Fällung, Verdrängung,
+                       Verbrennung …) → ausgeglichene Gleichung, Ionengleichung, ΔH. Getestet in rules.test.js
+  chem/balance.js      Gleichungen automatisch ausgleichen (Atome + Ladung), Formeln mit Klammern zerlegen
   game/                Spielablauf: Reaktionen, Aufträge, Flammenprobe
   scene/               Alles Sichtbare im Labor: Becherglas, Effekte, Geräte, Regal, Tafel, Thermometer
   prof/                Der Professor
@@ -97,6 +101,20 @@ Neue Elemente zuerst in `data/elements.js` ergänzen.
 Dazu in `RXT` (`data/thermo.js`) die ausgeglichene Gleichung und ΔH: `'Name': ['2 H2 + O2 → 2 H2O', -572]`.
 `npm test` prüft automatisch, dass jede Gleichung ausgeglichen ist und jeder Stoff Daten hat.
 Feinschliff für Animation/Farben über `OVX` (Reaktionen) bzw. `OVR` (Verbindungen).
+
+**Wie eine Reaktion entschieden wird** (Reihenfolge):
+1. Nur Elemente → Atom-Engine (`analyze()`): welche Verbindungen lassen sich aus den Atomen bauen?
+2. Festes Rezept in `RX` passt → das Rezept (handgemachte Animation und Text haben Vorrang).
+3. Eine **Regel** in `chem/rules.js` passt → Reaktion wird aus der Chemie abgeleitet.
+4. Regel sagt „passiert nichts“ (z. B. Kupfer ist edler als Wasserstoff) → Gemisch + Begründung.
+5. Sonst → Gemisch/Lösung.
+
+**Neue Regel** – Funktion in `chem/rules.js`, die zwei Stoffe `(a, b, ctx)` bekommt (`a.t` Formel, `a.c` Rolle aus `cls()`)
+und mit `mk({ lhs, rhs, aq, x, d, … })` eine Reaktion zurückgibt (Koeffizienten, Ionengleichung und ΔH rechnet `mk` selbst),
+`none('Grund')` für „passiert nichts“ oder `null`, wenn sie nicht zuständig ist. Dann in `RULES` einreihen – die Position ist die Priorität.
+`npm test` prüft alle ~900 Kombinationen: ausgeglichen (Atome und Ladung), jedes Produkt hat Stoffdaten, und Regeln widersprechen keinem Rezept.
+
+**Neues Ion** – in `CATION`/`ANION` (`data/ions.js`) mit Ladung und ΔfH°(aq); Löslichkeit in `soluble()`.
 
 **Neue Professor-Geste** – Eintrag in `GEST` in `prof/gestures.js`:
 ```js

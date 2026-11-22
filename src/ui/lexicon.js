@@ -41,7 +41,8 @@ export function renderLex() {
       ? `<button class="lx" data-i="${i}"><div class="f">${fmt(r.f)}</div><div class="nm">${r.n}</div></button>`
       : `<div class="lx locked"><div class="f">?</div><div class="nm">${Object.keys(r.c2).length} Elemente</div></div>`,
   ).join('');
-  $('rcnt').textContent = state.rxFound.size;
+  $('rcnt').textContent = RX.filter((x) => state.rxFound.has(x.n)).length;
+  $('gcnt').textContent = [...state.rxFound].filter((k) => k.startsWith('regel:')).length;
   $('rtot').textContent = RX.length;
   $('rlex').innerHTML = RX.map((x, i) =>
     state.rxFound.has(x.n)

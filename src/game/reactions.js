@@ -7,13 +7,14 @@ import { save, state, total } from '../state.js';
 import { BUS } from '../core/bus.js';
 import { reactMixture, reactPartial } from '../chem/engine.js';
 import { formationEnergy, matchRecipe, reactionEnergy, same, selectReaction } from '../chem/logic.js';
+import { ruleReaction } from '../chem/rules.js';
 import { mev, tryMis } from './missions.js';
 import { PRF, ptm } from '../prof/professor.js';
 import { bondThen, bubbles } from '../scene/beaker.js';
 import { act } from '../scene/devices.js';
 import { startFx } from '../scene/fx.js';
 import { SHH } from '../scene/shelf.js';
-import { energyHtml, later, say, show } from '../ui/cards.js';
+import { energyHtml, later, ruleHtml, say, show } from '../ui/cards.js';
 import { renderLex } from '../ui/lexicon.js';
 
 export function effect(r) {
@@ -112,10 +113,15 @@ export const have = (t) => isEl(t) || state.found.has(t);
 export function reactRx() {
   const toks = Object.keys(state.mix);
   const { r, best } = selectReaction(toks, act);
+  // Kein festes Rezept? Dann die allgemeinen Regeln fragen (Säure + Metall, Fällung, Verbrennung …)
+  const rr = r ? null : ruleReaction(toks, act);
+  if (rr && !rr.none && !rr.need) return reactRule(rr);
   if (!r && best) {
     reactMixture(toks, `Mit ${list(best.q.map((k) => DN[k]))} würde hier eine echte Reaktion ablaufen.`);
     return;
   }
+  if (rr && rr.need) return reactMixture(toks, `${rr.why} Mit ${list(rr.need.map((k) => DN[k]))} würde es klappen.`);
+  if (rr && rr.none) return reactMixture(toks, rr.why, true);
   if (r) {
     const isNew = !state.rxFound.has(r.n);
     state.rxFound.add(r.n);
@@ -158,4 +164,46 @@ export function reactRx() {
     return;
   }
   reactMixture(toks);
+}
+
+// Gleichung für die Tafel: nur Indizes tiefstellen, Vorfaktoren bleiben normal
+const eqUni = (e) => e.replace(/([A-Za-z)])(\d+)/g, (m, a, d) => a + uni(d));
+/** Reaktion aus einer allgemeinen Regel ablaufen lassen. */
+export function reactRule(rr) {
+  const key = 'regel:' + rr.eq,
+    isNew = !state.rxFound.has(key);
+  state.rxFound.add(key);
+  const bonus = rr.prods.map((p) => p.f).filter((f) => RF[f] && !state.found.has(f));
+  bonus.forEach((f) => state.found.add(f));
+  save();
+  const mh = mev(rr.prods.map((p) => 'c:' + p.f));
+  const pf = bonus.includes(rr.main.f) ? rr.main.f : bonus[0] || (RF[rr.main.f] ? rr.main.f : undefined);
+  if (pf && bonus.includes(pf) && !RM) SHH.add(pf);
+  const en = {
+    bal: rr.net || rr.eq,
+    dH: rr.dH,
+    dir: rr.dir,
+    per: rr.net ? 'aus der Ionengleichung berechnet – Satz von Hess' : 'aus den Bildungsenthalpien berechnet – Satz von Hess',
+  };
+  say('<h2>Stoffe treffen sich …</h2><p class="muted">Beobachte das Becherglas.</p>');
+  bondThen({}, 1, () => {
+    effect({
+      f: rr.main.f,
+      n: rr.main.n,
+      c: rr.c,
+      x: rr.x,
+      sc: rr.sc,
+      rc: rr.rc,
+      mc: rr.mc,
+      en,
+      eq: eqUni(rr.eq),
+      eq2: rr.label,
+      shelf: pf,
+      shelfNew: bonus.includes(pf),
+    });
+    later(() =>
+      say(mh + ruleHtml(rr, en, { isNew, bonus: bonus.map((f) => RF[f].n), idle: rr.idle.map((t) => RF[t]?.n || t) })),
+    );
+  });
+  renderLex();
 }
