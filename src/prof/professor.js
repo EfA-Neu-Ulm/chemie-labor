@@ -4,6 +4,7 @@ import { state } from '../state.js';
 import { play, stopGesture } from './gestures.js';
 import { act } from '../scene/devices.js';
 import { SHH, renderShelf } from '../scene/shelf.js';
+import { away } from './fetch.js';
 
 // ---------- Professor ----------
 export const PRF = {
@@ -25,7 +26,7 @@ export function renderBtns() {
     .join('');
 }
 export function profPress(k, cb) {
-  if (RM) {
+  if (RM || away()) {
     cb();
     renderBtns();
     return;

@@ -6,6 +6,7 @@ import { play } from './gestures.js';
 import { PRF, face } from './professor.js';
 import { BW } from '../scene/board.js';
 import { blob, g } from '../scene/fx.js';
+import { fetchBusy } from './fetch.js';
 
 // ---------- Professor: Zustandsautomat (Leerlauf → Gähnen → Kaffee → Schlaf) ----------
 export const SM = {
@@ -99,7 +100,8 @@ export function busyNow() {
     state.G.some((g2) => g2.def.busy) ||
     PRF.toss ||
     state.FALL.length ||
-    BW.on
+    BW.on ||
+    fetchBusy()
   );
 }
 export function drawZZ() {

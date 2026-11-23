@@ -1,14 +1,15 @@
-// Elementschrank links in der Szene: ein Fläschchen pro Element, hinter einer Glastür.
-// (Später holt der Professor hier die Elemente, die man antippt.)
-import { $, ink } from '../util.js';
+// Elementschrank links in der Szene: oben ein Glasschrank mit einem Fläschchen pro Element,
+// darunter ein Unterschrank. Der Professor holt hier die Elemente, die man antippt (prof/fetch.js).
+import { $, ink, setA } from '../util.js';
 import { EL } from '../data/elements.js';
 import { col } from '../data/substances.js';
 
-export const CAB = { x: 2, y: 36, w: 62, h: 266, rows: 7, cols: 3 };
-const IN = { x: CAB.x + 5, y: CAB.y + 6, w: CAB.w - 10, h: CAB.h - 12 },
-  ROW = IN.h / CAB.rows;
+export const CAB = { x: 2, y: 40, w: 66, h: 262, rows: 6, cols: 4 };
+const ROW = 24,
+  IN = { x: CAB.x + 5, y: CAB.y + 6, w: CAB.w - 10, h: 6 * ROW + 2 }, // Glasschrank (oben)
+  TOP = IN.y + IN.h + 4; // Arbeitsplatte / Unterschrank
 
-/** Mittelpunkt des Fläschchens für Element s (Szenen-Koordinaten), z. B. als Griff-Ziel der Hand */
+/** Mittelpunkt des Fläschchens für Element s (Szenen-Koordinaten) – Griff-Ziel der Hand */
 export function cabSlot(s) {
   const i = Math.max(
       0,
@@ -16,41 +17,56 @@ export function cabSlot(s) {
     ),
     r = Math.floor(i / CAB.cols),
     c = i % CAB.cols;
-  return [IN.x + 9 + c * 17, IN.y + (r + 1) * ROW - 13];
+  return [IN.x + 7 + c * 14, IN.y + (r + 1) * ROW - 10.5];
 }
 
 export function renderCabinet() {
-  const parts = [
+  const p = [
     `<rect x="${CAB.x}" y="${CAB.y}" width="${CAB.w}" height="${CAB.h}" rx="3" fill="#7a4f27"/>`,
     `<rect x="${CAB.x}" y="${CAB.y}" width="${CAB.w}" height="4" rx="2" fill="#9a6631"/>`,
     `<rect x="${IN.x}" y="${IN.y}" width="${IN.w}" height="${IN.h}" rx="2" fill="#22302c"/>`,
   ];
-  for (let r = 0; r < CAB.rows; r++) {
-    const y = IN.y + (r + 1) * ROW - 2;
-    parts.push(`<rect x="${IN.x}" y="${y.toFixed(1)}" width="${IN.w}" height="2.5" fill="#9a6631"/>`);
-  }
+  for (let r = 0; r < CAB.rows; r++)
+    p.push(`<rect x="${IN.x}" y="${IN.y + (r + 1) * ROW - 2}" width="${IN.w}" height="2" fill="#9a6631"/>`);
   EL.forEach(([, s]) => {
     const [cx, cy] = cabSlot(s),
       c = col(s);
-    parts.push(
-      `<g class="cabjar" data-s="${s}" transform="translate(${cx} ${cy.toFixed(1)})">` +
-        `<rect x="-6" y="-9" width="12" height="20" rx="3" fill="rgba(255,255,255,.22)" stroke="#e8f4f2" stroke-width=".9"/>` +
-        `<rect x="-4.6" y="-1" width="9.2" height="10.6" rx="2" fill="${c}"/>` +
-        `<rect x="-4" y="-12" width="8" height="3.4" rx="1" fill="#a8743f"/>` +
-        `<text y="7.6" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="${s.length > 1 ? 5.6 : 6.6}" fill="${ink(c)}">${s}</text>` +
+    p.push(
+      `<g class="cabjar" data-s="${s}" transform="translate(${cx} ${cy})">` +
+        `<rect x="-5.5" y="-8" width="11" height="17" rx="2.8" fill="rgba(255,255,255,.22)" stroke="#e8f4f2" stroke-width=".8"/>` +
+        `<rect x="-4.2" y="-0.5" width="8.4" height="8.4" rx="1.8" fill="${c}"/>` +
+        `<rect x="-3.6" y="-10.5" width="7.2" height="3" rx="1" fill="#a8743f"/>` +
+        `<text y="6.1" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="${s.length > 1 ? 5.2 : 6.2}" fill="${ink(c)}">${s}</text>` +
         `</g>`,
     );
   });
-  // Glastür (zwei Flügel) mit Griffen und Spiegelung; die Griffe sitzen in der Lücke über dem dritten Regalbrett
-  const hy = (IN.y + 3 * ROW + 0.5).toFixed(1);
-  parts.push(
-    `<g id="cabdoor">` +
-      `<rect x="${IN.x}" y="${IN.y}" width="${IN.w / 2}" height="${IN.h}" fill="#bfe3dc" fill-opacity=".1" stroke="#e8f4f2" stroke-opacity=".45"/>` +
-      `<rect x="${IN.x + IN.w / 2}" y="${IN.y}" width="${IN.w / 2}" height="${IN.h}" fill="#bfe3dc" fill-opacity=".07" stroke="#e8f4f2" stroke-opacity=".45"/>` +
-      `<path d="M${IN.x + 4} ${IN.y + 40} l14 -22 M${IN.x + 4} ${IN.y + 60} l20 -32" stroke="#fff" stroke-opacity=".12" stroke-width="3"/>` +
-      `<rect x="${IN.x + IN.w / 2 - 4}" y="${hy}" width="2" height="8" rx="1" fill="#d6b07a"/>` +
-      `<rect x="${IN.x + IN.w / 2 + 2}" y="${hy}" width="2" height="8" rx="1" fill="#d6b07a"/>` +
-      `</g>`,
+  // Arbeitsplatte und Unterschrank mit zwei Holztüren
+  const bx = CAB.x + 4,
+    bw = (CAB.w - 10) / 2;
+  p.push(
+    `<rect x="${CAB.x - 1}" y="${TOP - 3}" width="${CAB.w + 2}" height="6" rx="1.5" fill="#9a6631"/>`,
+    `<rect x="${CAB.x - 1}" y="${TOP - 3}" width="${CAB.w + 2}" height="1.6" fill="#c08a4f"/>`,
+    `<rect x="${bx}" y="${TOP + 6}" width="${bw}" height="${CAB.y + CAB.h - TOP - 12}" rx="2" fill="#6a4320" stroke="#5a381a"/>`,
+    `<rect x="${bx + bw + 2}" y="${TOP + 6}" width="${bw}" height="${CAB.y + CAB.h - TOP - 12}" rx="2" fill="#6a4320" stroke="#5a381a"/>`,
+    `<circle cx="${bx + bw - 4}" cy="${TOP + 22}" r="1.8" fill="#d6b07a"/><circle cx="${bx + bw + 6}" cy="${TOP + 22}" r="1.8" fill="#d6b07a"/>`,
   );
-  $('cab').innerHTML = parts.join('');
+  // Glastür: zwei Flügel, die beim Öffnen zur Seite schwingen (setDoor). Die schmalen Griffe sitzen
+  // genau in der Lücke zwischen der zweiten und dritten Fläschchen-Spalte.
+  const mid = IN.x + IN.w / 2,
+    hy = IN.y + 3 * ROW - 14;
+  const flap = (id, x, op, hx) =>
+    `<g id="${id}"><rect x="${x}" y="${IN.y}" width="${IN.w / 2}" height="${IN.h}" fill="#bfe3dc" fill-opacity="${op}" stroke="#e8f4f2" stroke-opacity=".45"/>` +
+    `<path d="M${x + 4} ${IN.y + 40} l12 -20 M${x + 4} ${IN.y + 62} l18 -30" stroke="#fff" stroke-opacity=".12" stroke-width="3"/>` +
+    `<rect x="${hx}" y="${hy}" width="1.2" height="12" rx=".6" fill="#d6b07a"/></g>`;
+  p.push(flap('cabL', IN.x, 0.1, mid - 1.6), flap('cabR', mid, 0.07, mid + 0.4));
+  $('cab').innerHTML = p.join('');
+}
+
+/** Glastür öffnen (k = 1) oder schließen (k = 0): Die Flügel klappen um ihre Scharniere außen. */
+export function setDoor(k) {
+  const s = (1 - 0.86 * k).toFixed(3),
+    l = IN.x,
+    r = IN.x + IN.w;
+  setA($('cabL'), 'transform', `translate(${l} 0) scale(${s} 1) translate(${-l} 0)`);
+  setA($('cabR'), 'transform', `translate(${r} 0) scale(${s} 1) translate(${-r} 0)`);
 }

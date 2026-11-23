@@ -9,6 +9,7 @@ import { surf } from '../scene/beaker.js';
 import { g } from '../scene/fx.js';
 import { shelfList, slotXY } from '../scene/shelf.js';
 import { BENCH, toWorld } from '../scene/bench.js';
+import { W, fetchPose, setHand } from './fetch.js';
 
 // ---------- Professor: Gesten ----------
 // Jede Geste: welche Arme, Priorität, Dauer, Pose über die Zeit u, optionale Requisiten, Körperbewegung und Zeitpunkte für Ereignisse.
@@ -23,7 +24,7 @@ export const SH = {
 export const restPt = (n) => {
   const [a, l] = REST[n],
     [sx, sy] = SH[n];
-  return [sx + Math.cos((a * Math.PI) / 180) * l, sy + Math.sin((a * Math.PI) / 180) * l];
+  return [sx + W.x + Math.cos((a * Math.PI) / 180) * l, sy + Math.sin((a * Math.PI) / 180) * l];
 };
 export const toPose = (n, X, Y) => {
   const [sx, sy] = SH[n];
@@ -333,7 +334,7 @@ export function profUpdate() {
   };
   for (const n of [1, 2]) {
     const w = topGesture((x) => x.def.arms.includes(n));
-    pose[n] = w ? w.def.pose(state.bT - w.t0, w)[n] : null;
+    pose[n] = fetchPose(n) || (w ? w.def.pose(state.bT - w.t0, w)[n] : null);
   }
   const p1 = pose[1] || {
       a: REST[1][0],
@@ -343,11 +344,14 @@ export function profUpdate() {
       a: REST[2][0],
       l: REST[2][1],
     };
-  const tgt = (n, p) => [
-    SH[n][0] + Math.cos((p.a * Math.PI) / 180) * p.l,
-    SH[n][1] + Math.sin((p.a * Math.PI) / 180) * p.l,
-  ];
+  // Ziel der Hand: entweder direkt (T, Szenen-Koordinaten) oder als Winkel/Länge ab der Schulter
+  const tgt = (n, p) =>
+    p.T || [
+      SH[n][0] + W.x + Math.cos((p.a * Math.PI) / 180) * p.l,
+      SH[n][1] + Math.sin((p.a * Math.PI) / 180) * p.l,
+    ];
   const [hx, hy] = drawArm(1, tgt(1, p1));
+  setHand([hx, hy]);
   const sp = $('spoon'),
     spoon = p1.spoon;
   if (spoon && spoon.k > 0.03) {

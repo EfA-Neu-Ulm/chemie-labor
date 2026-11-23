@@ -9,6 +9,7 @@ import { reactMixture, reactPartial } from '../chem/engine.js';
 import { formationEnergy, matchRecipe, reactionEnergy, same, selectReaction } from '../chem/logic.js';
 import { ruleReaction } from '../chem/rules.js';
 import { mev, tryMis } from './missions.js';
+import { fetchBusy, wantReact } from '../prof/fetch.js';
 import { PRF, ptm } from '../prof/professor.js';
 import { bondThen, bubbles } from '../scene/beaker.js';
 import { act } from '../scene/devices.js';
@@ -61,6 +62,7 @@ export function effect(r) {
 // wird nur einmal ausgewertet – ein Doppeltipp auf „Reagieren“ zählt sonst als weiterer Versuch.
 const rxSig = () => state.order.join(',') + '|' + ['h', 'c', 'k', 'p', 'u'].filter(act).join('');
 export function react() {
+  if (fetchBusy()) return wantReact(); // erst alles ins Glas, dann reagieren
   if (total() && state.lastRx === rxSig()) return;
   state.reacted = false;
   reactCore();

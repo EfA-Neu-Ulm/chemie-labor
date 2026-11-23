@@ -60,7 +60,7 @@ src/
   game/                Spielablauf: Reaktionen, Aufträge, Flammenprobe
   scene/               Alles Sichtbare im Labor: Becherglas, Effekte, Geräte, Regal, Tafel, Thermometer, Elementschrank
                        (bench.js: Becher & Co. stehen verkleinert in einer Gruppe – Koordinaten mit toWorld() umrechnen)
-  prof/                Der Professor
+  prof/                Der Professor (fetch.js: läuft zum Elementschrank, holt angetippte Elemente, wirft sie ins Glas)
     skeleton.js        Arme mit Ellbogen (inverse Kinematik), Körpertransformation
     gestures.js        Gesten-Tabelle GEST (Einfüllen, Rühren, Werfen …)
     statemachine.js    Leerlauf → Gähnen → Kaffee → Schlaf
@@ -88,6 +88,7 @@ src/
 | `jar:tap` | Glas im Regal angetippt | main.js |
 | `shelf:toss` | Professor wirft Glas ins Regal | prof/gestures.js |
 | `prof:yawn`, `prof:sip`, `prof:snore`, `prof:wake`, `prof:clean` | Professor-Momente | prof/… |
+| `fetch:order` | Element angetippt, Professor holt es | prof/fetch.js |
 
 ## Rezepte: So fügst du etwas hinzu
 

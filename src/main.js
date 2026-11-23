@@ -24,6 +24,7 @@ import { initLayout, isApp } from './ui/layout.js';
 import { benchSVG } from './scene/bench.js';
 
 import { renderCabinet } from './scene/cabinet.js';
+import { fetchBusy, onFetchReady, request } from './prof/fetch.js';
 
 $('bench').setAttribute('transform', benchSVG());
 renderCabinet();
@@ -35,10 +36,12 @@ $('els').innerHTML = EL.map(
 $('legend').innerHTML = Object.values(CAT)
   .map(([n, c]) => `<span><span class="swatch" style="background:${c}"></span>${n}</span>`)
   .join('');
+// Elemente holt der Professor aus dem Schrank (prof/fetch.js); Stoffe aus dem Regal kommen direkt ins Glas
 $('els').addEventListener('click', (e) => {
   const t = e.target.closest('.tile');
-  if (t) add(t.dataset.s, t);
+  if (t) request(t.dataset.s, t);
 });
+onFetchReady(react);
 $('chips').addEventListener('click', (e) => {
   const t = e.target.closest('.chip');
   if (t) removeOne(t.dataset.s);
@@ -213,4 +216,5 @@ window.__lab = {
   get frames() {
     return PERF.frames;
   },
+  fetching: () => fetchBusy(),
 };

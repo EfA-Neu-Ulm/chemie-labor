@@ -19,9 +19,11 @@ const check = (name, ok, info = '') => {
   if (!ok) failed++;
 };
 const wait = (ms) => page.waitForTimeout(ms);
+const fetched = (pg) => pg.waitForFunction(() => !window.__lab.fetching(), null, { timeout: 20000 });
 async function mixAndReact(tokens, ms = 2600) {
   await page.click('#clear');
   for (const s of tokens) await page.click(`.tile[data-s="${s}"]`);
+  await fetched(page); // Elemente holt der Professor erst aus dem Schrank
   await wait(300);
   await page.click('#go');
   await wait(ms);
@@ -81,6 +83,34 @@ check('Reaktion mit Gerät (Erdgasflamme)', out.includes('Erdgas') || out.includ
 
 const eq = await page.locator('#eq1').textContent();
 check('Tafel zeigt Gleichung', eq.includes('→'), eq);
+
+// ---------- Professor holt Elemente aus dem Schrank ----------
+await page.click('.dev[data-d="h"]'); // Brenner wieder aus
+await page.click('#clear');
+await page.click('.tile[data-s="Na"]');
+await page.click('.tile[data-s="Cl"]');
+const early = await page.evaluate(() => ({ n: Object.keys(window.__lab.state.mix).length, busy: window.__lab.fetching() }));
+check('Holen: Atome sind erst nach dem Wurf im Glas', early.n === 0 && early.busy, JSON.stringify(early));
+await page.waitForTimeout(500);
+await page.click('.tile[data-s="Cl"]'); // kommt noch auf denselben Gang mit
+await fetched(page);
+const mix = await page.evaluate(() => window.__lab.state.mix);
+check('Holen: alles kommt an (auch Nachbestelltes)', mix.Na === 1 && mix.Cl === 2, JSON.stringify(mix));
+await page.click('#clear');
+await page.click('.tile[data-s="Fe"]');
+await page.click('.tile[data-s="S"]');
+await page.waitForTimeout(400);
+await page.click('#clear');
+await fetched(page);
+const left = await page.evaluate(() => Object.keys(window.__lab.state.mix).length);
+check('Holen: Leeren bricht das Holen ab', left === 0, left);
+await page.click('.tile[data-s="Zn"]');
+await page.click('.tile[data-s="S"]');
+await page.click('#go'); // sofort – soll warten, bis alles im Glas ist
+await fetched(page);
+await wait(2600);
+out = (await page.locator('#out').innerText()).replace(/\s+/g, ' ');
+check('Holen: „Reagieren“ wartet und startet dann von selbst', out.includes('Zinksulfid'), out.slice(0, 120));
 check('Keine Laufzeitfehler', errors.length === 0, errors.join(' | '));
 
 // ---------- Handy hochkant: App-Layout ----------
@@ -100,7 +130,8 @@ const pane = await m.evaluate(() => {
 });
 check('Handy: Elemente scrollen, die Seite nicht', pane.top > 0 && pane.page === 0, JSON.stringify(pane));
 for (const s of ['H', 'H', 'O']) await m.click(`#els .tile[data-s="${s}"]`);
-await m.click('#go2');
+await m.click('#go2'); // gleich drücken: der Professor holt erst, dann reagiert es
+await fetched(m);
 await m.waitForTimeout(3000);
 check('Handy: Ergebnis-Blatt öffnet sich', await m.locator('#out.open').count() === 1);
 check('Handy: 3D-Modell auf der Karte', (await m.locator('#out canvas[data-mol]').count()) === 1);

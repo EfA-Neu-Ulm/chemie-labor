@@ -11,6 +11,7 @@ import { drawZZ } from '../prof/statemachine.js';
 import { DEV } from './devices.js';
 import { blob, fl, g, shape, stopFx } from './fx.js';
 import { SHH, drawJarAt, renderShelf } from './shelf.js';
+import { BENCH, toWorld } from './bench.js';
 import { say } from '../ui/cards.js';
 
 export function atomEl(s) {
@@ -60,7 +61,15 @@ export function syncAtoms(fromPour) {
       vy: U(-10, 10),
       born: 0,
     };
-    if (fromPour && !RM) {
+    if (fromPour && fromPour.x != null && !RM) {
+      // geworfen: taucht sofort an der Wurfstelle ein
+      a.mode = 'enter';
+      a.x = Math.max(70 + rx, Math.min(170 - rx, fromPour.x));
+      a.y = sy - 2;
+      a.vx = fromPour.vx || 0;
+      a.vy = 110;
+      a.born = state.bT;
+    } else if (fromPour && !RM) {
       a.mode = 'enter';
       a.x = U(118, 140);
       a.y = sy - 24;
@@ -81,16 +90,19 @@ export function stepAtoms(dt) {
     if (a.born) {
       a.born = 0;
       setA(a.el, 'opacity', 1);
-      for (let i = 0; i < 6; i++)
+      // Spritzer (die Tropfen leben in Szenen-Koordinaten)
+      for (let i = 0; i < 6; i++) {
+        const [x, y] = toWorld(a.x + U(-8, 8), sy - 1);
         state.D.push({
-          x: a.x + U(-8, 8),
-          y: sy - 1,
-          vx: U(-40, 40),
-          vy: -U(40, 90),
-          r: U(1, 2),
+          x,
+          y,
+          vx: U(-40, 40) * BENCH.s,
+          vy: -U(40, 90) * BENCH.s,
+          r: U(1, 2) * BENCH.s,
           c: '#e8f7ff',
           spl: 1,
         });
+      }
     }
     if (a.mode === 'bond') {
       const k = Math.min(1, dt * 7);
@@ -482,7 +494,8 @@ export function bubbles(on, c) {
       ).join('')
     : '';
 }
-export function add(s, src) {
+/** Atom/Stoff ins Glas. entry = { x, vx } bei einem vom Professor geworfenen Atom (Bank-Koordinaten). */
+export function add(s, src, entry) {
   add.src = src;
   if ($('lab').dataset.done) {
     resetBeaker();
@@ -497,13 +510,14 @@ export function add(s, src) {
   state.mix[s] = (state.mix[s] || 0) + 1;
   state.order.push(s);
   state.lastAdd = s;
-  drawBeaker.pour = true;
+  drawBeaker.pour = entry || true;
   drawBeaker();
   state.lastAdd = null;
   BUS.emit('atom:add', {
     s,
     c: col(s),
     src: add.src,
+    via: entry ? 'throw' : undefined,
   });
 }
 export function removeOne(s) {

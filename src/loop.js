@@ -14,6 +14,7 @@ import { cv, drawFx, g, step } from './scene/fx.js';
 import { stepFall } from './scene/shelf.js';
 import { stepThermo } from './scene/thermo.js';
 import { perfFrame } from './ui/perf.js';
+import { drawFetch, fetchActive, stepFetch } from './prof/fetch.js';
 
 // Ziel-Bildraten je Modus
 export const FPS = { aktiv: 60, brenner: 30, ruhig: 20, schlaf: 8 };
@@ -26,7 +27,8 @@ export function mode() {
     state.D.length ||
     PRF.toss ||
     state.FALL.length ||
-    BW.on
+    BW.on ||
+    fetchActive()
   )
     return 'aktiv';
   if (SM.st === 'sleep') return 'schlaf';
@@ -58,6 +60,7 @@ export function tick(ts) {
     state.S.t += dt;
     step(dt);
   }
+  stepFetch(dt);
   profBody(dt);
   profUpdate();
   SM.update(dt);
@@ -105,7 +108,8 @@ function canvasIdle() {
     !state.ZZ.length &&
     !PRF.toss &&
     !PRF.spoon &&
-    !PRF.mug
+    !PRF.mug &&
+    !fetchActive()
   );
 }
 export function draw() {
@@ -132,4 +136,5 @@ export function draw() {
   world();
   drawLifeWorld();
   drawDrops();
+  drawFetch();
 }

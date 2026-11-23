@@ -5,13 +5,14 @@ import { col } from '../data/substances.js';
 import { toWorld } from '../scene/bench.js';
 
 // ---------- Fliegende Elemente ----------
-export function flyFrom(src, s) {
+/** Kachel fliegt von src zum Ziel (Szenen-Koordinaten; Standard: über dem Becherglas). */
+export function flyFrom(src, s, to) {
   if (RM || !src) return;
   const sv = $('beaker'),
     m = sv.getScreenCTM();
   if (!m) return;
   const pt = sv.createSVGPoint();
-  [pt.x, pt.y] = toWorld(159, 8);
+  [pt.x, pt.y] = to || toWorld(159, 8);
   const t = pt.matrixTransform(m),
     r = src.getBoundingClientRect();
   const f = document.createElement('div');

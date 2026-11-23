@@ -18,6 +18,7 @@ import {
   wahwah,
 } from './audio/sound.js';
 import { play, stopGesture } from './prof/gestures.js';
+import { cancelFetch, fetchBusy } from './prof/fetch.js';
 import { face, profReset, profSay, soot } from './prof/professor.js';
 import { boardWrite } from './scene/board.js';
 import { quake, scheduleShelf, scheduleWipe } from './scene/shelf.js';
@@ -30,18 +31,20 @@ BUS.on('atom:add', (d) => {
   if (d.src && total() <= 30) flyFrom(d.src, d.s);
 });
 // Professor
-BUS.on('atom:add', (d) =>
-  play('pour', {
-    c: d.c,
-  }),
-)
+BUS.on('atom:add', (d) => {
+  // geworfene Atome und Stoffe, die während des Holens dazukommen, gießt er nicht extra ein
+  if (!d.via && !fetchBusy()) play('pour', { c: d.c });
+})
   .on('bond:start', (d) => {
     stopGesture('pour');
     play('stir', {
       dur: d.dur,
     });
   })
-  .on('beaker:reset', () => profReset())
+  .on('beaker:reset', () => {
+    cancelFetch();
+    profReset();
+  })
   .on('reaction:start', (r) => {
     soot(false);
     face('oops', 700);
@@ -110,7 +113,7 @@ BUS.on('reaction:start', (r) => {
   if (r.eq) boardWrite(r.eq, r.eq2 || '');
 });
 // Ton
-BUS.on('atom:add', () => sndPour())
+BUS.on('atom:add', (d) => d.via || sndPour())
   .on('bond:start', (d) => {
     sndBond(d.n);
     sndStir();

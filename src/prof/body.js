@@ -4,6 +4,7 @@ import { state } from '../state.js';
 import { topGesture } from './gestures.js';
 import { BODY } from './skeleton.js';
 import { SM } from './statemachine.js';
+import { W } from './fetch.js';
 
 // ---------- Professor: Blick und Körper ----------
 export const LOOK = {
@@ -28,7 +29,9 @@ export function profBody(dt) {
     LOOK.ty = o[1];
     LOOK.next = state.bT + U(1.8, 4.2);
   }
-  let [tx, ty] = top
+  let [tx, ty] = W.look
+    ? W.look
+    : top
     ? top.def.look
     : state.BOND || (state.S && state.S.t < state.S.dur)
       ? [-2.3, 1.4]
@@ -36,8 +39,9 @@ export function profBody(dt) {
   LOOK.x += (tx - LOOK.x) * Math.min(1, dt * 10);
   LOOK.y += (ty - LOOK.y) * Math.min(1, dt * 10);
   setA($('pup'), 'transform', `translate(${LOOK.x.toFixed(1)} ${LOOK.y.toFixed(1)})`);
-  let x = 0,
-    y = Math.sin(state.bT * 1.8) * 0.9;
+  const sw = Math.sin(W.phase * Math.PI) * W.legs; // Schrittphase
+  let x = W.x,
+    y = Math.sin(state.bT * 1.8) * 0.9 * (1 - W.legs) - Math.abs(sw) * 2.5;
   for (const gs of state.G)
     if (gs.def.body) {
       const b = gs.def.body(state.bT - gs.t0, gs);
@@ -48,7 +52,7 @@ export function profBody(dt) {
     sm = Math.min(1, dt * 6);
   const lg = topGesture((g2) => g2.def.lean != null),
     tg = topGesture((g2) => g2.def.tilt != null);
-  let tl = lg ? val(lg.def.lean, lg) : 0,
+  let tl = (lg ? val(lg.def.lean, lg) : 0) + W.lean,
     tt = LOOK.x * 1.8 + (tg ? val(tg.def.tilt, tg) : 0);
   if (SM.st === 'sleep') {
     tl = Math.sin(state.bT * 0.9) * 1.8;
@@ -60,6 +64,9 @@ export function profBody(dt) {
   BODY.x = x;
   BODY.y = y;
   setA($('pbody'), 'transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${BODY.rot.toFixed(1)} 285 190)`);
-  setA($('plegs'), 'transform', `translate(${x.toFixed(1)} 0)`);
+  setA($('plegs'), 'transform', `translate(${W.x.toFixed(1)} 0)`);
+  setA($('legL'), 'transform', `rotate(${(sw * 22).toFixed(1)} 268 262)`);
+  setA($('legR'), 'transform', `rotate(${(-sw * 22).toFixed(1)} 302 262)`);
+  setA($('bub'), 'transform', `translate(${Math.max(-150, W.x).toFixed(1)} 0)`);
   setA($('phead'), 'transform', `rotate(${BODY.tilt.toFixed(1)} 285 46)`);
 }
