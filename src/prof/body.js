@@ -60,5 +60,6 @@ export function profBody(dt) {
   BODY.x = x;
   BODY.y = y;
   setA($('pbody'), 'transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${BODY.rot.toFixed(1)} 285 190)`);
+  setA($('plegs'), 'transform', `translate(${x.toFixed(1)} 0)`);
   setA($('phead'), 'transform', `rotate(${BODY.tilt.toFixed(1)} 285 46)`);
 }

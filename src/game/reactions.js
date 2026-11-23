@@ -57,9 +57,14 @@ export function effect(r) {
   if (bang >= 0 && !RM) ptm(() => BUS.emit('reaction:bang', r), bang);
   else ptm(() => BUS.emit('reaction:success', r), RM ? 0 : 1000);
 }
+// Fingerabdruck von Becherglas-Inhalt und Geräten: Dieselbe Mischung unter denselben Bedingungen
+// wird nur einmal ausgewertet – ein Doppeltipp auf „Reagieren“ zählt sonst als weiterer Versuch.
+const rxSig = () => state.order.join(',') + '|' + ['h', 'c', 'k', 'p', 'u'].filter(act).join('');
 export function react() {
+  if (total() && state.lastRx === rxSig()) return;
   state.reacted = false;
   reactCore();
+  state.lastRx = total() ? rxSig() : null;
   if (!state.reacted && total()) BUS.emit('react:fail');
 }
 export function reactCore() {

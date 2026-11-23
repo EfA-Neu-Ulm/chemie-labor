@@ -6,7 +6,8 @@ import { profBody } from './prof/body.js';
 import { drawDrops, profUpdate, stepDrops } from './prof/gestures.js';
 import { PRF } from './prof/professor.js';
 import { SM } from './prof/statemachine.js';
-import { drawLife, frameLiquid, stepAB, stepAtoms } from './scene/beaker.js';
+import { drawLife, drawLifeWorld, frameLiquid, stepAB, stepAtoms } from './scene/beaker.js';
+import { benchCtx } from './scene/bench.js';
 import { BW } from './scene/board.js';
 import { DEV, drawBurner, drawDevBack, drawDevFront } from './scene/devices.js';
 import { cv, drawFx, g, step } from './scene/fx.js';
@@ -117,12 +118,18 @@ export function draw() {
   blank = false;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, cv.width, cv.height);
-  g.setTransform(d * s, 0, 0, d * s, d * ox, d * oy);
+  const world = () => g.setTransform(d * s, 0, 0, d * s, d * ox, d * oy),
+    bench = () => (world(), benchCtx(g));
+  // Becherglas, Brenner und Geräte: in Bank-Koordinaten (verkleinert)
+  bench();
   drawBurner();
   drawDevBack();
   if (state.S) drawFx();
-  g.setTransform(d * s, 0, 0, d * s, d * ox, d * oy);
+  bench();
   drawDevFront();
   drawLife();
+  // Professor, Regal, Tropfen aus dem Reagenzglas: in Szenen-Koordinaten
+  world();
+  drawLifeWorld();
   drawDrops();
 }

@@ -1,4 +1,5 @@
 // Zentraler, veränderlicher Spielzustand (alles, was sich zur Laufzeit ändert)
+import { MS } from './data/missions.js';
 
 export const state = {
   found: new Set(),
@@ -37,6 +38,7 @@ export const state = {
   D: [],
   G: [],
   reacted: false,
+  lastRx: null,
   hintOpen: false,
   armed: false,
 };
@@ -46,6 +48,20 @@ try {
   state.flames = new Set(JSON.parse(localStorage.getItem('chemlab-fl') || '[]'));
   state.MST = Object.assign(state.MST, JSON.parse(localStorage.getItem('chemlab-ms') || '{}'));
 } catch (e) {}
+// Gespeicherten Auftragsstand absichern (z. B. wenn die Auftragsliste inzwischen kürzer ist)
+{
+  const M = state.MST;
+  if (!M.done || typeof M.done !== 'object' || Array.isArray(M.done)) M.done = {};
+  for (const i in M.done) if (!(+i >= 0 && +i < MS.length)) delete M.done[i];
+  if (!Array.isArray(M.got)) M.got = [];
+  if (!Number.isInteger(M.tries) || M.tries < 0) M.tries = 0;
+  if (!Number.isInteger(M.act) || M.act < 0 || M.act >= MS.length) {
+    const nx = MS.findIndex((_, i) => !M.done[i]);
+    M.act = nx < 0 ? 0 : nx;
+    M.tries = 0;
+    M.got = [];
+  }
+}
 export const save = () => {
   try {
     localStorage.setItem('chemlab', JSON.stringify([...state.found]));

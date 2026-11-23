@@ -2,6 +2,7 @@
 import { $, RM, fmt, ink } from '../util.js';
 import { isEl } from '../data/elements.js';
 import { col } from '../data/substances.js';
+import { toWorld } from '../scene/bench.js';
 
 // ---------- Fliegende Elemente ----------
 export function flyFrom(src, s) {
@@ -10,8 +11,7 @@ export function flyFrom(src, s) {
     m = sv.getScreenCTM();
   if (!m) return;
   const pt = sv.createSVGPoint();
-  pt.x = 159;
-  pt.y = 8;
+  [pt.x, pt.y] = toWorld(159, 8);
   const t = pt.matrixTransform(m),
     r = src.getBoundingClientRect();
   const f = document.createElement('div');

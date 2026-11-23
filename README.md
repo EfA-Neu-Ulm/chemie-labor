@@ -58,7 +58,8 @@ src/
   chem/naming.js       Salzformeln (saltF) und systematische Namen (sysName) – ohne Abhängigkeit von R
   chem/balance.js      Gleichungen automatisch ausgleichen (Atome + Ladung), Formeln mit Klammern zerlegen
   game/                Spielablauf: Reaktionen, Aufträge, Flammenprobe
-  scene/               Alles Sichtbare im Labor: Becherglas, Effekte, Geräte, Regal, Tafel, Thermometer
+  scene/               Alles Sichtbare im Labor: Becherglas, Effekte, Geräte, Regal, Tafel, Thermometer, Elementschrank
+                       (bench.js: Becher & Co. stehen verkleinert in einer Gruppe – Koordinaten mit toWorld() umrechnen)
   prof/                Der Professor
     skeleton.js        Arme mit Ellbogen (inverse Kinematik), Körpertransformation
     gestures.js        Gesten-Tabelle GEST (Einfüllen, Rühren, Werfen …)

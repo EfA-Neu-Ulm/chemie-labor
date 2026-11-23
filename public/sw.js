@@ -1,5 +1,5 @@
 // Chemie-Labor – Offline-Cache. Bei Updates VERSION erhöhen.
-const VERSION = 'chemielabor-v16';
+const VERSION = 'chemielabor-v17';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -17,7 +17,11 @@ self.addEventListener('fetch', e => {
   // Seite: erst Netz (für Updates), sonst Cache
   if (e.request.mode === 'navigate') {
     e.respondWith(fetch(e.request)
-      .then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return r; })
+      .then(r => {
+        // Nur einwandfreie Seiten merken – sonst startet die App offline mit einer Fehlerseite
+        if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); }
+        return r;
+      })
       .catch(() => caches.match('./index.html')));
     return;
   }

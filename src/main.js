@@ -21,6 +21,12 @@ import { intro, say, show } from './ui/cards.js';
 import { renderLex, tip } from './ui/lexicon.js';
 import { PERF, perfToggle } from './ui/perf.js';
 import { initLayout, isApp } from './ui/layout.js';
+import { benchSVG } from './scene/bench.js';
+
+import { renderCabinet } from './scene/cabinet.js';
+
+$('bench').setAttribute('transform', benchSVG());
+renderCabinet();
 
 $('els').innerHTML = EL.map(
   ([z, s, n, c]) =>
@@ -160,11 +166,13 @@ $('clear').addEventListener('click', () => {
   say(intro, true);
 });
 $('tip').addEventListener('click', tip);
+let resetT = 0;
 $('reset').addEventListener('click', (e) => {
+  clearTimeout(resetT);
   if (!state.armed) {
     state.armed = true;
     e.target.textContent = 'Wirklich alles löschen?';
-    setTimeout(() => {
+    resetT = setTimeout(() => {
       state.armed = false;
       e.target.textContent = 'Fortschritt zurücksetzen';
     }, 3000);

@@ -8,6 +8,7 @@ import { drawArm } from './skeleton.js';
 import { surf } from '../scene/beaker.js';
 import { g } from '../scene/fx.js';
 import { shelfList, slotXY } from '../scene/shelf.js';
+import { BENCH, toWorld } from '../scene/bench.js';
 
 // ---------- Professor: Gesten ----------
 // Jede Geste: welche Arme, Priorität, Dauer, Pose über die Zeit u, optionale Requisiten, Körperbewegung und Zeitpunkte für Ereignisse.
@@ -43,10 +44,11 @@ export const GEST = {
     pose(u, g2) {
       const k = u < 0.9 ? ease(u / 0.3) : 1 - ease((u - 0.9) / 0.3),
         vk = u < 0.75 ? ease((u - 0.3) / 0.25) : 1 - ease((u - 0.75) / 0.2);
+      const P = toPose(1, ...toWorld(159, 8));
       return {
         1: {
-          a: 100 + 117.8 * k,
-          l: 92 + 15.6 * k,
+          a: 100 + (P.a - 100) * k,
+          l: 92 + (P.l - 92) * k,
           vial:
             k > 0.05
               ? {
@@ -70,14 +72,15 @@ export const GEST = {
       const k = hump(u, 0.2, 0.95, 0.2),
         w = 16.7 * u,
         R = restPt(1),
-        [X, Y] = lerpPt(R, [134 + 14 * Math.cos(w), 4 + 3 * Math.sin(w)], k);
+        [X, Y] = lerpPt(R, toWorld(134 + 14 * Math.cos(w), 4 + 3 * Math.sin(w)), k),
+        [bx, by] = toWorld(120 + 26 * Math.cos(w), surf() + 24);
       return {
         1: {
           ...toPose(1, X, Y),
           spoon: {
             k,
-            bx: 120 + 26 * Math.cos(w),
-            by: Y + 40 + (surf() + 24 - (Y + 40)) * k + 4 * Math.sin(w),
+            bx,
+            by: Y + 40 + (by - (Y + 40)) * k + 4 * BENCH.s * Math.sin(w),
             w,
           },
         },
@@ -398,12 +401,13 @@ export function profUpdate() {
 }
 export const profArms = profUpdate;
 export function stepDrops(dt) {
-  const sy = +$('liq').getAttribute('y');
+  const [x0, sy] = toWorld(62, surf()),
+    [x1] = toWorld(178, 0);
   for (const q of state.D) {
     q.vy += 320 * dt;
     q.x += q.vx * dt;
     q.y += q.vy * dt;
-    if (q.y >= sy && q.x > 62 && q.x < 178) q.dead = 1;
+    if (q.y >= sy && q.x > x0 && q.x < x1) q.dead = 1;
     if (q.y > 320) q.dead = 1;
   }
   state.D = state.D.filter((q) => !q.dead);

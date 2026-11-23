@@ -224,6 +224,11 @@ export function drawLife() {
     }
     g.restore();
   }
+  drawSpoonRipples();
+  drawBonds();
+}
+/** Alles, was nicht im Becherglas passiert: fallende Gläser, Schlaf-Zs, Wurf ins Regal (Szenen-Koordinaten). */
+export function drawLifeWorld() {
   for (const j of state.FALL) if (state.bT >= j.t0) drawJarAt(j.x, j.y, j.rot, j.c);
   drawZZ();
   const ts = PRF.toss;
@@ -261,6 +266,8 @@ export function drawLife() {
       });
     }
   }
+}
+function drawSpoonRipples() {
   if (PRF.spoon && PRF.spoon.k > 0.4) {
     const sy = surf(),
       w = PRF.spoon.w,
@@ -274,6 +281,8 @@ export function drawLife() {
       g.stroke();
     }
   }
+}
+function drawBonds() {
   if (state.BOND) {
     const u = state.bT - state.BOND.t0,
       al = state.BOND.fade ? Math.max(0, 1 - (state.bT - state.BOND.fade) / 0.5) : Math.min(1, u / 0.5);
@@ -506,6 +515,7 @@ export function removeOne(s) {
 export function resetBeaker() {
   state.mix = {};
   state.order = [];
+  state.lastRx = null;
   state.BTOK++;
   state.BOND = null;
   delete $('lab').dataset.done;
