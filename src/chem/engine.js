@@ -1,6 +1,7 @@
 // Chemie-Engine: beliebige Mischungen auswerten
 import { RM, eqTerm, fmt, hx, list, uni } from '../util.js';
 import { RF, col, nm } from '../data/substances.js';
+import { molHtml } from '../ui/molview.js';
 import { props } from '../data/thermo.js';
 import { save, state, total } from '../state.js';
 import { BUS } from '../core/bus.js';
@@ -100,7 +101,7 @@ export function reactPartial() {
         say(`${newF.length ? '<span class="badge">Neu entdeckt!</span>' : ''}<div class="formula">${A.prod.map((q) => (q.k > 1 ? q.k + ' × ' : '') + fmt(q.c.f)).join(' + ')}</div><h2>Ergebnis: ${list(names)}</h2>
       ${A.prod.length > 1 ? `<p>Es entsteht mehr als ein Stoff: ${A.prod.map((q) => `${q.k > 1 ? q.k + ' × ' : ''}${q.c.n}`).join(', ')}.</p>` : ''}
       ${lt.lines.length || lt.alloy ? `<p><b>Übrig:</b> ${lt.alloy ? `${lt.alloy[0]} aus den restlichen Metallen. ` : ''}${lt.lines.join(' ')}</p><p class="muted">${main.c.n} braucht die Atome genau im Verhältnis ${ratio} – was nicht passt, bleibt übrig.</p>` : ''}
-      ${factsHtml(main.c.f)}<p>${(RF[main.c.f] || mr).d}</p>${energyHtml(en)}${main.c.gen && !main.c.r ? `<p class="muted">Das Spiel hat diesen Stoff aus den Wertigkeiten der Elemente berechnet.${RF[main.c.f] ? ' Er steht jetzt in deinem Regal und kann weiterreagieren.' : ''}</p>` : ''}${mh}`);
+      ${factsHtml(main.c.f)}<p>${(RF[main.c.f] || mr).d}</p>${molHtml(main.c.f, mr.n)}${energyHtml(en)}${main.c.gen && !main.c.r ? `<p class="muted">Das Spiel hat diesen Stoff aus den Wertigkeiten der Elemente berechnet.${RF[main.c.f] ? ' Er steht jetzt in deinem Regal und kann weiterreagieren.' : ''}</p>` : ''}${mh}`);
       });
     },
   );

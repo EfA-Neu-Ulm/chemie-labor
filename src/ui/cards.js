@@ -1,6 +1,7 @@
 // Ergebniskarte und Texte
 import { $, RM, fmt } from '../util.js';
 import { onSay } from './layout.js';
+import { molHtml, mountMols } from './molview.js';
 import { HAZ, STATE_NAME, props } from '../data/thermo.js';
 import { state } from '../state.js';
 
@@ -16,6 +17,7 @@ export function say(h, quiet) {
   o.innerHTML = h;
   o.classList.add('in');
   onSay(h, quiet);
+  mountMols(o);
 }
 const kJ = (v) =>
   `${Math.abs(v) < 10 ? Math.abs(v).toLocaleString('de-DE', { maximumFractionDigits: 1 }) : Math.round(Math.abs(v)).toLocaleString('de-DE')} kJ`;
@@ -44,7 +46,7 @@ export function factsHtml(f) {
 }
 export function show(r, k, isNew, en) {
   say(
-    `${isNew ? '<span class="badge">Neu entdeckt!</span>' : ''}<div class="formula">${k > 1 ? k + ' × ' : ''}${fmt(r.f)}</div><h2><span class="swatch" style="background:${r.c}"></span>${r.n}</h2>${factsHtml(r.f)}<p>${r.d}</p>${energyHtml(en)}${k > 1 ? `<p class="muted">Du hast gleich ${k} Moleküle auf einmal gebaut.</p>` : ''}`,
+    `${isNew ? '<span class="badge">Neu entdeckt!</span>' : ''}<div class="formula">${k > 1 ? k + ' × ' : ''}${fmt(r.f)}</div><h2><span class="swatch" style="background:${r.c}"></span>${r.n}</h2>${factsHtml(r.f)}<p>${r.d}</p>${molHtml(r.f, r.n)}${energyHtml(en)}${k > 1 ? `<p class="muted">Du hast gleich ${k} Moleküle auf einmal gebaut.</p>` : ''}`,
   );
 }
 export const intro =
@@ -58,7 +60,7 @@ export function ruleHtml(rr, en, { isNew, bonus = [], idle = [] } = {}) {
     rr.net
       ? `<div class="ionic"><b>Was wirklich passiert</b> – die Ionengleichung:<div>${eqHtml(rr.net)}</div>${rr.spect.length ? `<span class="muted">Zuschauer-Ionen (machen nicht mit): ${rr.spect.map(balFmt).join(', ')}</span>` : ''}</div>`
       : ''
-  }<p>${rr.d}</p><p class="prodline"><span class="swatch" style="background:${m.ppt && rr.sc ? rr.sc : rr.c}"></span><span><b>${m.n}</b> (${fmt(m.f)})</span></p>${factsHtml(m.f)}${energyHtml(en)}${
+  }<p>${rr.d}</p><p class="prodline"><span class="swatch" style="background:${m.ppt && rr.sc ? rr.sc : rr.c}"></span><span><b>${m.n}</b> (${fmt(m.f)})</span></p>${factsHtml(m.f)}${molHtml(m.f, m.n)}${energyHtml(en)}${
     idle.length ? `<p class="muted">Unbeteiligt geblieben: ${idle.join(', ')}.</p>` : ''
   }${bonus.length ? `<p class="muted">Neu im Regal: ${bonus.join(', ')}</p>` : ''}<p class="muted rulenote">Abgeleitet aus der Regel „${rr.label}“ – kein festes Rezept.</p>`;
 }

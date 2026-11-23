@@ -51,6 +51,10 @@ src/
   chem/engine.js       Ablauf für beliebige Mischungen (nutzt logic.js, steuert Anzeige und Animation)
   chem/rules.js        Allgemeine Reaktionsregeln (Säure + Metall, Neutralisation, Fällung, Verdrängung,
                        Verbrennung …) → ausgeglichene Gleichung, Ionengleichung, ΔH. Getestet in rules.test.js
+  chem/molecule.js     3D-Modelle: SMILES lesen, Geometrie aus Bindungslängen + VSEPR-Winkeln (Ringe, Doppelbindungen eben),
+                       Ionengitter (Kochsalz, Zinkblende, Fluorit), Metallgitter, Ionen-Modell. Getestet in molecule.test.js
+  ui/molview.js        Drehbare Anzeige auf den Karten (Canvas, ohne Bibliothek); dreht sich 12 s von selbst, dann nur per Ziehen
+  data/structures.js   Baupläne (SMILES), feste Gerüste (TEMPLATE), welche Salze welchen Gittertyp haben
   chem/naming.js       Salzformeln (saltF) und systematische Namen (sysName) – ohne Abhängigkeit von R
   chem/balance.js      Gleichungen automatisch ausgleichen (Atome + Ladung), Formeln mit Klammern zerlegen
   game/                Spielablauf: Reaktionen, Aufträge, Flammenprobe
@@ -123,6 +127,10 @@ wird sie sammelbar. Name kommt aus `chem/naming.js`, Farbe und Text aus `data/de
 **Neuer Auftrag** – Eintrag in `MS` (`data/missions.js`). Ziele: `c:Formel` (Stoff herstellen), `r:Name` (Rezept),
 `f:Element` (Flammenfarbe), `g:regel` (eine Reaktionsregel auslösen, z. B. `g:displace`, `g:precip`).
 `npm test` prüft, dass jedes Ziel wirklich erreichbar ist – auch über Ketten aus abgeleiteten Stoffen.
+
+**Neues Molekül-Modell** – SMILES in `SMILES` (`data/structures.js`), Kekulé-Schreibweise (Doppelbindungen ausschreiben),
+Radikale und Ionen in eckigen Klammern (`O=[N]=O`, `[O-]`). `npm test` prüft Zusammensetzung, Bindungslängen, Winkel und Abstände.
+Klappt die Geometrie bei kondensierten Ringen nicht, ein festes Gerüst in `TEMPLATE` eintragen (wie beim Koffein).
 
 **Neues Ion** – in `CATION`/`ANION` (`data/ions.js`) mit Ladung und ΔfH°(aq); Löslichkeit in `soluble()`.
 

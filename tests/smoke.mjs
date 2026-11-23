@@ -103,6 +103,7 @@ for (const s of ['H', 'H', 'O']) await m.click(`#els .tile[data-s="${s}"]`);
 await m.click('#go2');
 await m.waitForTimeout(3000);
 check('Handy: Ergebnis-Blatt öffnet sich', await m.locator('#out.open').count() === 1);
+check('Handy: 3D-Modell auf der Karte', (await m.locator('#out canvas[data-mol]').count()) === 1);
 await m.click('#sheetx');
 await m.waitForTimeout(400);
 check('Handy: Blatt schließt sich wieder', await m.locator('#out.open').count() === 0);
