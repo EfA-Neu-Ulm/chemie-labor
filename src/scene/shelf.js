@@ -16,7 +16,7 @@ export function jarSVG(f) {
   const c = RF[f].c,
     l = uni(f),
     lg = l.length > 5;
-  return `<rect x="-7" y="-17" width="14" height="17" rx="3" fill="rgba(255,255,255,.14)" stroke="#e8f4f2" stroke-width="1"/><rect x="-5.5" y="-12" width="11" height="10.5" rx="2" fill="${c}"/><rect x="-5" y="-20.5" width="10" height="4" rx="1" fill="#a8743f"/><rect x="-6.5" y="-8" width="13" height="5.2" rx="1" fill="#fffbe8" opacity=".92"/><text y="-4" text-anchor="middle" font-size="4.6" font-family="Nunito,sans-serif" font-weight="800" fill="#0d2622"${lg ? ' textLength="12" lengthAdjust="spacingAndGlyphs"' : ''}>${l}</text>`;
+  return `<rect x="-7" y="-17" width="14" height="17" rx="3" fill="rgba(255,255,255,.14)" stroke="#e8f4f2" stroke-width="1"/><rect x="-5.5" y="-12" width="11" height="10.5" rx="2" fill="${c}"/><rect x="-5" y="-20.5" width="10" height="4" rx="1" fill="#a8743f"/><rect x="-6.5" y="-8" width="13" height="5.2" rx="1" fill="#fffbe8" opacity=".92"/><text y="-4" text-anchor="middle" font-size="4.6" font-family="Nunito,sans-serif" font-weight="800" fill="#1b1838"${lg ? ' textLength="12" lengthAdjust="spacingAndGlyphs"' : ''}>${l}</text>`;
 }
 export function renderShelf(land) {
   const L = shelfList();

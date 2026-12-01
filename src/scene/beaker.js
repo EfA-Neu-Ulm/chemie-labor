@@ -23,9 +23,9 @@ export function atomEl(s) {
     const l = uni(s),
       w = 16 + l.length * 7.2;
     rx = w / 2;
-    gEl.innerHTML = `<rect x="${-w / 2}" y="-12" width="${w}" height="24" rx="12" fill="${c}" stroke="#0d2622" stroke-width="2"/><text y="4.5" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="12" fill="${ink(c)}">${l}</text>`;
+    gEl.innerHTML = `<rect x="${-w / 2}" y="-12" width="${w}" height="24" rx="12" fill="${c}" stroke="#1b1838" stroke-width="2"/><text y="4.5" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="12" fill="${ink(c)}">${l}</text>`;
   } else
-    gEl.innerHTML = `<circle r="12" fill="${c}" stroke="#0d2622" stroke-width="2"/><ellipse cx="-4" cy="-5" rx="4" ry="2.4" fill="#fff" opacity=".45"/><text y="4.5" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="${s.length > 1 ? 11 : 13}" fill="#0d2622">${s}</text>`;
+    gEl.innerHTML = `<circle r="12" fill="${c}" stroke="#1b1838" stroke-width="2"/><ellipse cx="-4" cy="-5" rx="4" ry="2.4" fill="#fff" opacity=".45"/><text y="4.5" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="${s.length > 1 ? 11 : 13}" fill="#1b1838">${s}</text>`;
   return {
     el: gEl,
     r,

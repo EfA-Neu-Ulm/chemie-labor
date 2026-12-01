@@ -22,12 +22,12 @@ export function cabSlot(s) {
 
 export function renderCabinet() {
   const p = [
-    `<rect x="${CAB.x}" y="${CAB.y}" width="${CAB.w}" height="${CAB.h}" rx="3" fill="#7a4f27"/>`,
-    `<rect x="${CAB.x}" y="${CAB.y}" width="${CAB.w}" height="4" rx="2" fill="#9a6631"/>`,
-    `<rect x="${IN.x}" y="${IN.y}" width="${IN.w}" height="${IN.h}" rx="2" fill="#22302c"/>`,
+    `<rect x="${CAB.x}" y="${CAB.y}" width="${CAB.w}" height="${CAB.h}" rx="4" fill="#c79be8" stroke="#15132e" stroke-width="2.5"/>`,
+    `<rect x="${CAB.x}" y="${CAB.y}" width="${CAB.w}" height="4" rx="2" fill="#e6c4ff"/>`,
+    `<rect x="${IN.x}" y="${IN.y}" width="${IN.w}" height="${IN.h}" rx="2" fill="#2b2d5c" stroke="#15132e" stroke-width="2"/>`,
   ];
   for (let r = 0; r < CAB.rows; r++)
-    p.push(`<rect x="${IN.x}" y="${IN.y + (r + 1) * ROW - 2}" width="${IN.w}" height="2" fill="#9a6631"/>`);
+    p.push(`<rect x="${IN.x}" y="${IN.y + (r + 1) * ROW - 2}" width="${IN.w}" height="2" fill="#9b6fc4"/>`);
   EL.forEach(([, s]) => {
     const [cx, cy] = cabSlot(s),
       c = col(s);
@@ -44,11 +44,11 @@ export function renderCabinet() {
   const bx = CAB.x + 4,
     bw = (CAB.w - 10) / 2;
   p.push(
-    `<rect x="${CAB.x - 1}" y="${TOP - 3}" width="${CAB.w + 2}" height="6" rx="1.5" fill="#9a6631"/>`,
-    `<rect x="${CAB.x - 1}" y="${TOP - 3}" width="${CAB.w + 2}" height="1.6" fill="#c08a4f"/>`,
-    `<rect x="${bx}" y="${TOP + 6}" width="${bw}" height="${CAB.y + CAB.h - TOP - 12}" rx="2" fill="#6a4320" stroke="#5a381a"/>`,
-    `<rect x="${bx + bw + 2}" y="${TOP + 6}" width="${bw}" height="${CAB.y + CAB.h - TOP - 12}" rx="2" fill="#6a4320" stroke="#5a381a"/>`,
-    `<circle cx="${bx + bw - 4}" cy="${TOP + 22}" r="1.8" fill="#d6b07a"/><circle cx="${bx + bw + 6}" cy="${TOP + 22}" r="1.8" fill="#d6b07a"/>`,
+    `<rect x="${CAB.x - 1}" y="${TOP - 3}" width="${CAB.w + 2}" height="6" rx="1.5" fill="#9b6fc4" stroke="#15132e" stroke-width="2"/>`,
+    `<rect x="${CAB.x - 1}" y="${TOP - 3}" width="${CAB.w + 2}" height="1.6" fill="#e6c4ff"/>`,
+    `<rect x="${bx}" y="${TOP + 6}" width="${bw}" height="${CAB.y + CAB.h - TOP - 12}" rx="2" fill="#b487de" stroke="#15132e" stroke-width="2"/>`,
+    `<rect x="${bx + bw + 2}" y="${TOP + 6}" width="${bw}" height="${CAB.y + CAB.h - TOP - 12}" rx="2" fill="#b487de" stroke="#15132e" stroke-width="2"/>`,
+    `<circle cx="${bx + bw - 4}" cy="${TOP + 22}" r="1.8" fill="#15132e"/><circle cx="${bx + bw + 6}" cy="${TOP + 22}" r="1.8" fill="#15132e"/>`,
   );
   // Glastür: zwei Flügel, die beim Öffnen zur Seite schwingen (setDoor). Die schmalen Griffe sitzen
   // genau in der Lücke zwischen der zweiten und dritten Fläschchen-Spalte.
@@ -57,7 +57,7 @@ export function renderCabinet() {
   const flap = (id, x, op, hx) =>
     `<g id="${id}"><rect x="${x}" y="${IN.y}" width="${IN.w / 2}" height="${IN.h}" fill="#bfe3dc" fill-opacity="${op}" stroke="#e8f4f2" stroke-opacity=".45"/>` +
     `<path d="M${x + 4} ${IN.y + 40} l12 -20 M${x + 4} ${IN.y + 62} l18 -30" stroke="#fff" stroke-opacity=".12" stroke-width="3"/>` +
-    `<rect x="${hx}" y="${hy}" width="1.2" height="12" rx=".6" fill="#d6b07a"/></g>`;
+    `<rect x="${hx}" y="${hy}" width="1.2" height="12" rx=".6" fill="#15132e"/></g>`;
   p.push(flap('cabL', IN.x, 0.1, mid - 1.6), flap('cabR', mid, 0.07, mid + 0.4));
   $('cab').innerHTML = p.join('');
 }

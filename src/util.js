@@ -2,7 +2,7 @@
 
 export const ink = (c) => {
   const v = parseInt(c.slice(1), 16);
-  return ((v >> 16) * 0.299 + ((v >> 8) & 255) * 0.587 + (v & 255) * 0.114) / 255 > 0.6 ? '#0d2622' : '#ffffff';
+  return ((v >> 16) * 0.299 + ((v >> 8) & 255) * 0.587 + (v & 255) * 0.114) / 255 > 0.6 ? '#1b1838' : '#ffffff';
 };
 export const uni = (f) => f.replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[d]);
 export const key = (o) =>

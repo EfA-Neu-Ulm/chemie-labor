@@ -259,13 +259,13 @@ function ball(x, y, r, s, rot) {
   g.translate(x, y);
   g.rotate(rot || 0);
   g.fillStyle = c;
-  g.strokeStyle = '#0d2622';
+  g.strokeStyle = '#1b1838';
   g.lineWidth = r / 6;
   g.beginPath();
   g.arc(0, 0, r, 0, 6.283);
   g.fill();
   g.stroke();
-  g.fillStyle = ink(c) === '#ffffff' ? '#ffffff' : '#0d2622';
+  g.fillStyle = ink(c) === '#ffffff' ? '#ffffff' : '#1b1838';
   g.font = `600 ${(r * (s.length > 1 ? 0.95 : 1.1)).toFixed(1)}px Fredoka, sans-serif`;
   g.textAlign = 'center';
   g.textBaseline = 'middle';

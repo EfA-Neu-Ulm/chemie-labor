@@ -24,9 +24,11 @@ import { initLayout } from './ui/layout.js';
 import { benchSVG } from './scene/bench.js';
 
 import { renderCabinet } from './scene/cabinet.js';
+import { renderRoom } from './scene/room.js';
 import { fetchBusy, onFetchReady, request } from './prof/fetch.js';
 
 $('bench').setAttribute('transform', benchSVG());
+renderRoom();
 renderCabinet();
 
 $('els').innerHTML = EL.map(
