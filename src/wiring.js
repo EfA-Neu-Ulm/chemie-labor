@@ -66,12 +66,7 @@ BUS.on('atom:add', (d) => {
     }
     face('happy', 2200);
     play('cheer');
-    profSay(
-      $('lab').classList.contains('dock') && r.n.length <= 15
-        ? r.n + '!'
-        : ['Faszinierend!', 'Wunderbar!', 'Heureka!', 'Sehr schön!', 'Ausgezeichnet!'][Math.floor(Math.random() * 5)],
-      1800,
-    );
+    profSay(['Faszinierend!', 'Wunderbar!', 'Heureka!', 'Sehr schön!', 'Ausgezeichnet!'][Math.floor(Math.random() * 5)], 1800);
   })
   .on('react:fail', () => {
     face('puzzled', 1800);

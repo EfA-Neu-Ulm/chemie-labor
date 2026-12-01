@@ -8,7 +8,7 @@ import path from 'path';
 
 const file = 'file://' + path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist/index.html');
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
-// Klassisches Layout (Desktop); das Handy-Layout prüft der Block am Ende
+// Desktop: Labor links, Reiter rechts; das Handy-Layout (hochkant) prüft der Block am Ende
 const page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
@@ -20,12 +20,19 @@ const check = (name, ok, info = '') => {
 };
 const wait = (ms) => page.waitForTimeout(ms);
 const fetched = (pg) => pg.waitForFunction(() => !window.__lab.fetching(), null, { timeout: 20000 });
+// Reiter wechseln; Element oder Stoff antippen (im passenden Reiter)
+const tab = (p, pg = page) => pg.click(`#tabs button[data-p="${p}"]`);
+async function pick(s) {
+  const el = (await page.locator(`#els .tile[data-s="${s}"]`).count()) > 0;
+  await tab(el ? 'els' : 'stoffe');
+  await page.click(`#${el ? 'els' : 'stoffe'} .tile[data-s="${s}"]`);
+}
 async function mixAndReact(tokens, ms = 2600) {
-  await page.click('#clear');
-  for (const s of tokens) await page.click(`.tile[data-s="${s}"]`);
+  await page.click('#clear2');
+  for (const s of tokens) await pick(s);
   await fetched(page); // Elemente holt der Professor erst aus dem Schrank
   await wait(300);
-  await page.click('#go');
+  await page.click('#go2');
   await wait(ms);
   return (await page.locator('#out').innerText()).replace(/\s+/g, ' ');
 }
@@ -40,6 +47,10 @@ await page.reload();
 await wait(400);
 
 check('Seite lädt ohne Fehler', errors.length === 0, errors.join(' | '));
+check('Desktop: Labor links, Reiter rechts', await page.evaluate(() => {
+  const l = document.getElementById('lab').getBoundingClientRect(), t = document.getElementById('tabs').getBoundingClientRect();
+  return document.documentElement.classList.contains('side') && l.right <= t.left && getComputedStyle(document.body).overflow === 'hidden';
+}));
 check('Elemente-Regal gefüllt', (await page.locator('#els .tile').count()) >= 20);
 
 let out = await mixAndReact(['H', 'H', 'O']);
@@ -75,6 +86,7 @@ out = await mixAndReact(['ZnCl2', 'NaOH'], 3200);
 check('Kette 2: Zinkhydroxid fällt aus', out.includes('Zinkhydroxid'), out.slice(0, 160));
 check('Lexikon zeigt abgeleitete Stoffe', (await page.locator('#glex .lx').count()) >= 3, await page.locator('#gsum').textContent());
 
+await tab('geraete');
 await page.click('.dev[data-d="h"]');
 await wait(500);
 check('Brenner geht an', await page.locator('.dev[data-d="h"].on').count() === 1);
@@ -85,28 +97,29 @@ const eq = await page.locator('#eq1').textContent();
 check('Tafel zeigt Gleichung', eq.includes('→'), eq);
 
 // ---------- Professor holt Elemente aus dem Schrank ----------
+await tab('geraete');
 await page.click('.dev[data-d="h"]'); // Brenner wieder aus
-await page.click('#clear');
-await page.click('.tile[data-s="Na"]');
-await page.click('.tile[data-s="Cl"]');
+await page.click('#clear2');
+await pick('Na');
+await pick('Cl');
 const early = await page.evaluate(() => ({ n: Object.keys(window.__lab.state.mix).length, busy: window.__lab.fetching() }));
 check('Holen: Atome sind erst nach dem Wurf im Glas', early.n === 0 && early.busy, JSON.stringify(early));
 await page.waitForTimeout(500);
-await page.click('.tile[data-s="Cl"]'); // kommt noch auf denselben Gang mit
+await pick('Cl'); // kommt noch auf denselben Gang mit
 await fetched(page);
 const mix = await page.evaluate(() => window.__lab.state.mix);
 check('Holen: alles kommt an (auch Nachbestelltes)', mix.Na === 1 && mix.Cl === 2, JSON.stringify(mix));
-await page.click('#clear');
-await page.click('.tile[data-s="Fe"]');
-await page.click('.tile[data-s="S"]');
+await page.click('#clear2');
+await pick('Fe');
+await pick('S');
 await page.waitForTimeout(400);
-await page.click('#clear');
+await page.click('#clear2');
 await fetched(page);
 const left = await page.evaluate(() => Object.keys(window.__lab.state.mix).length);
 check('Holen: Leeren bricht das Holen ab', left === 0, left);
-await page.click('.tile[data-s="Zn"]');
-await page.click('.tile[data-s="S"]');
-await page.click('#go'); // sofort – soll warten, bis alles im Glas ist
+await pick('Zn');
+await pick('S');
+await page.click('#go2'); // sofort – soll warten, bis alles im Glas ist
 await fetched(page);
 await wait(2600);
 out = (await page.locator('#out').innerText()).replace(/\s+/g, ' ');

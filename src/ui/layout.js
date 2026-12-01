@@ -1,43 +1,49 @@
-// App-Layout fürs Handy im Hochformat: Labor bleibt groß und fest oben,
-// darunter scrollen Elemente, Stoffe, Geräte, Aufträge und Lexikon in Reitern.
-// Die Ergebniskarte gleitet als Blatt über den unteren Bereich.
-// Am Desktop und im Querformat bleibt das klassische Layout (alles untereinander, Labor dockt beim Scrollen).
+// Zwei App-Layouts, beide mit Reitern (Elemente, Stoffe, Geräte, Aufträge, Lexikon) und Ergebnis-Blatt:
+//  - „app“  (Handy hochkant): Labor fest und groß oben, darunter scrollen die Reiter; das Blatt gleitet von unten herein.
+//  - „side“ (Desktop, Tablet, Handy quer): Labor mit Professor fest links, rechts scrollen die Reiter;
+//    das Ergebnis-Blatt legt sich über die rechte Spalte.
 import { $ } from '../util.js';
 
 const MQ =
   typeof matchMedia === 'function'
     ? matchMedia('(max-width: 760px) and (orientation: portrait)')
     : { matches: false, addEventListener() {} };
-export const isApp = () => document.documentElement.classList.contains('app');
+const root = document.documentElement;
+/** Eines der beiden App-Layouts aktiv? (Reiter, Ergebnis-Blatt) */
+export const isApp = () => root.classList.contains('app') || root.classList.contains('side');
+let mode = null;
 
-// Elemente, die im App-Layout umziehen: [Element-ID, Ziel im App-Layout, Position]
+// Elemente, die umziehen: [Element-ID, Ziel, Position, nur in diesem Layout]
 const MOVES = [
   ['chips', () => $('lab'), () => $('lab').querySelector('.dockbar')], // Becherinhalt direkt über „Reagieren!“
   ['btnrow', () => $('p-geraete'), null], // Tipp, Flammenprobe
   ['devs', () => $('p-geraete'), null],
-  ['hdrbar', () => $('p-geraete'), null], // Ton an/aus + Fortschritt
+  ['hdrbar', () => $('p-geraete'), null, 'app'], // Ton an/aus + Fortschritt (in „side“ bleibt die Kopfzeile)
   ['mis', () => $('p-auftr'), () => $('p-auftr').firstChild], // aktueller Auftrag oben in „Aufträge“
 ];
-const home = {}; // ursprünglicher Platz, um beim Drehen zurückzukehren
+const home = {}; // ursprünglicher Platz, um beim Wechsel zurückzukehren
 
-function place(on) {
-  for (const [id, parent, before] of MOVES) {
+function place(m) {
+  // erst alles an den ursprünglichen Platz, dann für das neue Layout umziehen
+  for (const [id] of [...MOVES].reverse()) if (home[id]) home[id].p.insertBefore($(id), home[id].n);
+  for (const [id, parent, before, only] of MOVES) {
     const el = $(id);
-    if (!el) continue;
+    if (!el || (only && only !== m)) continue;
     if (!home[id]) home[id] = { p: el.parentNode, n: el.nextSibling };
-    if (on) parent().insertBefore(el, before ? before() : null);
-    else home[id].p.insertBefore(el, home[id].n);
+    parent().insertBefore(el, before ? before() : null);
   }
 }
 
 let stageObs;
 function apply() {
-  const on = MQ.matches;
-  if (on === isApp()) return;
-  document.documentElement.classList.toggle('app', on);
-  place(on);
+  const m = MQ.matches ? 'app' : 'side';
+  if (m === mode) return;
+  mode = m;
+  root.classList.toggle('app', m === 'app');
+  root.classList.toggle('side', m === 'side');
+  place(m);
   closeSheet();
-  if (on) {
+  if (m === 'app') {
     // Höhe der festen Bühne merken – dort beginnt das Ergebnis-Blatt
     stageObs ??= new ResizeObserver(() =>
       document.documentElement.style.setProperty('--stageH', $('labwrap').getBoundingClientRect().bottom + 'px'),

@@ -19,9 +19,6 @@ h1{font-size:clamp(28px,5vw,40px)}
 .lab{position:relative;background:var(--bench);border:1px solid var(--line);border-radius:22px;padding:14px;overflow:hidden}
 .lab svg{display:block;width:100%;height:auto;max-height:58vh}
 .dockbar{display:none}
-.lab.dock{position:fixed;top:0;left:0;right:0;margin:0 auto;width:min(620px,100%);z-index:30;border-radius:0 0 22px 22px;padding:calc(6px + env(safe-area-inset-top)) 10px 10px;box-shadow:0 12px 30px rgba(0,0,0,.55);border-top:0}
-.lab.dock svg{max-height:clamp(170px,30vh,340px)}
-.lab.dock .dockbar{display:flex;gap:8px;margin-top:6px;position:relative;z-index:2}
 .dockbar .big{min-height:44px;font-size:18px;box-shadow:0 3px 0 #b84a1d}.dockbar .ghost{min-height:44px}
 #fxc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #bigf{transition:opacity .8s}
@@ -143,46 +140,65 @@ h2.sec{font-size:24px;margin:30px 0 12px}
 .tabs,.sheetx{display:none}
 #p-geraete{display:none}
 
-/* ---------- App-Layout (Handy hochkant): Labor fest und groß, Inhalt scrollt darunter ---------- */
-html.app,html.app body{height:100%;overflow:hidden;overscroll-behavior:none}
+/* ---------- Gemeinsam für beide App-Layouts: Labor fest, Inhalt in Reitern, Ergebnis als Blatt ---------- */
+:is(html.app,html.side),:is(html.app,html.side) body{height:100%;overflow:hidden;overscroll-behavior:none}
+:is(html.app,html.side) .top>section:first-child>*:not(#labwrap){display:none}
+:is(html.app,html.side) #labwrap{height:auto!important}
+:is(html.app,html.side) .lab .dockbar{display:flex;gap:8px;margin-top:6px;position:relative;z-index:2}
+:is(html.app,html.side) .dockbar .big{flex:1}
+/* Becherinhalt als eine scrollbare Zeile über den Knöpfen */
+:is(html.app,html.side) .lab .chips{display:flex;flex-wrap:nowrap;overflow-x:auto;min-height:32px;margin-top:4px;scrollbar-width:none;position:relative;z-index:2;font-size:14px}
+:is(html.app,html.side) .lab .chips::-webkit-scrollbar{display:none}
+:is(html.app,html.side) .lab .chips>*{flex:none}
+:is(html.app,html.side) .lab .chips .empty{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:center}
+/* Reiterleiste */
+:is(html.app,html.side) .tabs{display:flex;flex:none;gap:4px;padding:8px;overflow-x:auto;scrollbar-width:none}
+:is(html.app,html.side) .tabs::-webkit-scrollbar{display:none}
+:is(html.app,html.side) .tabs button{flex:1 1 0;min-width:0;background:none;border:1px solid var(--line);color:var(--soft);border-radius:999px;padding:7px 2px;font:800 13px Nunito,system-ui,sans-serif;cursor:pointer;min-height:36px;white-space:nowrap}
+:is(html.app,html.side) .tabs button.on{background:var(--acc2);border-color:var(--acc2);color:#3a2a00}
+/* Bereiche: jeder scrollt für sich und merkt sich seine Position */
+:is(html.app,html.side) #panes{flex:1;min-height:0;position:relative}
+:is(html.app,html.side) .pane{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 12px calc(24px + env(safe-area-inset-bottom));visibility:hidden;pointer-events:none}
+:is(html.app,html.side) .pane.on{visibility:visible;pointer-events:auto}
+:is(html.app,html.side) #p-geraete{display:block}
+:is(html.app,html.side) .pane h2.sec{font-size:19px;margin:18px 0 10px}
+:is(html.app,html.side) .pane>h2.sec:first-of-type{display:none} /* der Reiter nennt den Bereich schon */
+:is(html.app,html.side) .pane>:first-child{margin-top:2px}
+:is(html.app,html.side) .pane .btns{margin-top:4px}
+:is(html.app,html.side) .pane .btns #go,:is(html.app,html.side) .pane .btns #clear{display:none}
+:is(html.app,html.side) .pane .hr{margin-top:18px;color:var(--soft)}
+:is(html.app,html.side) #out.in{animation:none}
+:is(html.app,html.side) .sheetx{display:block;z-index:41;min-height:48px;border:0;border-radius:14px;background:var(--acc2);color:#3a2a00;font:800 17px Nunito,system-ui,sans-serif;box-shadow:0 4px 0 #a37a00,0 8px 20px rgba(0,0,0,.4);cursor:pointer}
+:is(html.app,html.side) .sheetx[hidden]{display:none}
+
+/* ---------- „app“: Handy hochkant – Labor oben, Reiter darunter, Blatt gleitet von unten herein ---------- */
 html.app .wrap{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:none;padding:env(safe-area-inset-top) 0 0}
 html.app header{display:none}
 html.app .top{display:block;flex:none}
-html.app .top>section:first-child>*:not(#labwrap){display:none}
-html.app #labwrap{height:auto!important}
 html.app .lab{border:0;border-radius:0 0 20px 20px;padding:4px 10px 8px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
-html.app .lab.dock{position:relative;box-shadow:none}
 html.app .lab svg{max-height:calc(100dvh - 330px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:240px;margin:0 auto}
-html.app .lab .dockbar{display:flex;gap:8px;margin-top:6px;position:relative;z-index:2}
-html.app .dockbar .big{flex:1}
-/* Becherinhalt als eine scrollbare Zeile über den Knöpfen */
-html.app .lab .chips{display:flex;flex-wrap:nowrap;overflow-x:auto;min-height:32px;margin-top:4px;scrollbar-width:none;position:relative;z-index:2}
-html.app .lab .chips::-webkit-scrollbar{display:none}
-html.app .lab .chips>*{flex:none}
-html.app .lab .chips{font-size:14px}
-/* Reiterleiste */
-html.app .tabs{display:flex;flex:none;gap:4px;padding:8px 8px 8px;overflow-x:auto;scrollbar-width:none}
-html.app .tabs::-webkit-scrollbar{display:none}
-html.app .tabs button{flex:1 1 0;min-width:0;background:none;border:1px solid var(--line);color:var(--soft);border-radius:999px;padding:7px 2px;font:800 13px Nunito,system-ui,sans-serif;cursor:pointer;min-height:36px;white-space:nowrap}
-html.app .tabs button.on{background:var(--acc2);border-color:var(--acc2);color:#3a2a00}
-/* Bereiche: jeder scrollt für sich und merkt sich seine Position */
-html.app #panes{flex:1;min-height:0;position:relative}
-html.app .pane{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 12px calc(24px + env(safe-area-inset-bottom));visibility:hidden;pointer-events:none}
-html.app .pane.on{visibility:visible;pointer-events:auto}
-html.app #p-geraete{display:block}
-html.app .pane h2.sec{font-size:19px;margin:18px 0 10px}
-html.app .pane>h2.sec:first-of-type{display:none} /* der Reiter nennt den Bereich schon */
-html.app .pane>:first-child{margin-top:2px}
-html.app .pane .btns{margin-top:4px}
-html.app .pane .btns #go,html.app .pane .btns #clear{display:none}
-html.app .pane .hr{margin-top:18px;color:var(--soft)}
-/* Ergebnis-Blatt gleitet über den unteren Bereich, das Labor bleibt sichtbar */
 html.app #out{position:fixed;left:0;right:0;bottom:0;top:var(--stageH,55vh);z-index:40;margin:0;min-height:0;border-radius:20px 20px 0 0;overflow-y:auto;padding:18px 16px calc(84px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 30px rgba(0,0,0,.45);visibility:hidden}
 html.app #out.open{transform:none;visibility:visible}
-html.app #out.in{animation:none}
-html.app .sheetx{display:block;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:41;min-height:48px;border:0;border-radius:14px;background:var(--acc2);color:#3a2a00;font:800 17px Nunito,system-ui,sans-serif;box-shadow:0 4px 0 #a37a00,0 8px 20px rgba(0,0,0,.4);cursor:pointer}
-html.app .sheetx[hidden]{display:none}
-html.app .lab .chips .empty{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:center}
+html.app .sheetx{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
+
+/* ---------- „side“: Desktop, Tablet, Handy quer – Labor fest links, rechts scrollen die Reiter ---------- */
+html.side{--labW:min(62vw,calc((100dvh - 132px) * .878 + 20px))} /* Spaltenbreite folgt der Höhe der Szene (360 : 410) */
+html.side .wrap{height:100vh;height:100dvh;max-width:1500px;display:grid;grid-template-columns:var(--labW) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:0 18px;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+html.side .top,html.side .top>section:first-child{display:contents}
+html.side #labwrap{grid-column:1;grid-row:1/-1;min-height:0;display:flex}
+html.side .lab{flex:1;display:flex;flex-direction:column;justify-content:center;padding:8px 10px 10px}
+html.side .lab svg{max-height:calc(100dvh - 132px);margin:0 auto}
+html.side header{grid-column:2;grid-row:1;margin:0;padding:2px 8px 0;align-items:center}
+html.side h1{font-size:clamp(22px,2.6vw,32px)}
+html.side .hr{gap:8px 12px;font-size:14px}
+html.side .tabs{grid-column:2;grid-row:2}
+html.side #panes{grid-column:2;grid-row:3}
+/* Ergebnis legt sich über den Inhalt der rechten Spalte – die Reiter bleiben bedienbar */
+html.side #out{grid-column:2;grid-row:3;z-index:40;margin:0 0 4px;min-height:0;overflow-y:auto;padding:18px 18px 80px;box-shadow:0 10px 30px rgba(0,0,0,.45);visibility:hidden;opacity:0;transform:translateY(14px);transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1)}
+html.side #out.open{visibility:visible;opacity:1;transform:none}
+html.side .sheetx{grid-column:2;grid-row:3;align-self:end;margin:0 14px 16px;position:relative}
+/* sehr flache Fenster (Handy quer): kompakter */
+@media (max-height:500px){html.side header{display:none}html.side .tabs{grid-row:1/3;align-self:start}html.side{--labW:min(55vw,calc((100dvh - 96px) * .878 + 20px))}html.side .lab svg{max-height:calc(100dvh - 96px)}html.side .tabs button{min-height:32px;padding:4px 2px}}
 
 /* 3D-Modell auf den Karten */
 .mol{margin:10px 0 6px;border-radius:14px;background:radial-gradient(ellipse at 50% 40%,rgba(120,170,255,.10),rgba(0,0,0,.18));border:1px solid rgba(255,255,255,.08);padding:4px 8px 6px}

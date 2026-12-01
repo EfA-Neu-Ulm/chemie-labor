@@ -20,7 +20,7 @@ import { act, setDev } from './scene/devices.js';
 import { intro, say, show } from './ui/cards.js';
 import { renderLex, tip } from './ui/lexicon.js';
 import { PERF, perfToggle } from './ui/perf.js';
-import { initLayout, isApp } from './ui/layout.js';
+import { initLayout } from './ui/layout.js';
 import { benchSVG } from './scene/bench.js';
 
 import { renderCabinet } from './scene/cabinet.js';
@@ -90,39 +90,6 @@ $('clear2').addEventListener('click', () => {
   resetBeaker();
   say(intro, true);
 });
-{
-  const wrap = $('labwrap'),
-    lab = $('lab');
-  let ticking = false;
-  const check = () => {
-    ticking = false;
-    if (isApp()) return; // im App-Layout steht das Labor ohnehin fest und groß
-    const r = wrap.getBoundingClientRect(),
-      docked = lab.classList.contains('dock');
-    const h = docked ? parseFloat(wrap.style.height) || r.height : r.height;
-    const want = r.top < -h * 0.35;
-    if (want && !docked) {
-      wrap.style.height = lab.offsetHeight + 'px';
-      lab.classList.add('dock');
-    } else if (!want && docked) {
-      lab.classList.remove('dock');
-      wrap.style.height = '';
-    }
-  };
-  addEventListener(
-    'scroll',
-    () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(check);
-      }
-    },
-    {
-      passive: true,
-    },
-  );
-  addEventListener('resize', check);
-}
 $('ftest').addEventListener('click', flameTest);
 $('glex').addEventListener('click', (e) => {
   const t = e.target.closest('.lx[data-g]');

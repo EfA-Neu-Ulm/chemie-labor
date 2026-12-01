@@ -158,7 +158,8 @@ Höhere `pri` gewinnt, wenn zwei Gesten denselben Arm wollen. `at: [[zeit, fn]]`
   darunter Reiter (Elemente, Stoffe, Geräte, Aufträge, Lexikon), die jeweils für sich scrollen. Ergebniskarten (`say()` mit `<h2>`)
   gleiten als Blatt über den unteren Bereich; „Weiter mischen“ schließt es. `say(html, true)` tauscht nur den Inhalt.
   Einige Elemente ziehen dafür um (`MOVES` in `ui/layout.js`) – beim Drehen kehren sie an ihren Platz zurück.
-- **Desktop und Querformat**: klassisches Layout, alles untereinander; das Labor dockt beim Scrollen oben an.
+- **Desktop, Tablet und Handy quer**: Labor mit Professor fest links, rechts dieselben Reiter, die für sich scrollen.
+  Das Ergebnis legt sich als Blatt über den Inhalt der rechten Spalte; die Reiter bleiben bedienbar.
 - Der Rauchtest prüft beide Layouts.
 
 ## Leistung
