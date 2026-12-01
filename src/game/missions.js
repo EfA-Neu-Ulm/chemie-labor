@@ -7,7 +7,13 @@ import { BUS } from '../core/bus.js';
 import { ptm } from '../prof/professor.js';
 
 export const stars = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
+import { storyKeys } from './story.js';
+
+/** Fortschritt melden: Weltrettung und aktueller Auftrag. Liefert HTML für die Ergebniskarte. */
 export function mev(keys) {
+  return storyKeys(keys) + missionKeys(keys);
+}
+function missionKeys(keys) {
   const m = MS[state.MST.act];
   if (!m) return '';
   keys.forEach((k) => {

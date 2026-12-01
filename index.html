@@ -33,6 +33,8 @@
           <radialGradient id="lampglow"><stop offset="0" stop-color="#fff6b0" stop-opacity=".55"/><stop offset="1" stop-color="#fff6b0" stop-opacity="0"/></radialGradient>
         </defs>
         <g id="room" aria-hidden="true"></g>
+        <g id="trip" aria-hidden="true"></g>
+        <g id="canyon" aria-hidden="true"></g>
         <g id="shelfwall">
           <g fill="#6e4722" stroke="#15132e" stroke-width="1.5"><path d="M18 -39 h8 l-8 12 Z"/><path d="M178 -39 h8 l-8 12 Z"/><path d="M334 -39 h8 l-8 12 Z"/><path d="M18 -73 h8 l-8 12 Z"/><path d="M178 -73 h8 l-8 12 Z"/><path d="M334 -73 h8 l-8 12 Z"/></g>
           <rect x="2" y="-44" width="354" height="5" rx="1.5" fill="#9a6631" stroke="#15132e" stroke-width="2"/><rect x="2" y="-44" width="354" height="1.5" fill="#c08a4f"/>
@@ -89,10 +91,12 @@
           <g class="sootonly puffs" fill="#9a9a9a"><circle cx="262" cy="-6" r="5"/><circle cx="300" cy="-10" r="6"/><circle cx="282" cy="-14" r="4"/></g>
           </g>
           </g>
+          <g id="desk">
           <path d="M240 168 L346 168 L352 184 L232 184 Z" fill="#4a4e9a" stroke="#15132e" stroke-width="2.5" stroke-linejoin="round"/>
           <rect x="232" y="184" width="120" height="118" fill="#34377a" stroke="#15132e" stroke-width="2.5"/><g fill="#6a6fb8"><circle cx="240" cy="194" r="1.6"/><circle cx="344" cy="194" r="1.6"/><circle cx="240" cy="292" r="1.6"/><circle cx="344" cy="292" r="1.6"/></g><rect x="252" y="214" width="80" height="58" rx="3" fill="#2b2e6a" stroke="#15132e" stroke-width="2"/><path d="M262 232 h60 M262 244 h60 M262 256 h60" stroke="#22245a" stroke-width="3"/>
           <rect x="233.5" y="185.5" width="117" height="4" fill="#26296a"/>
           <g id="btns"></g>
+          </g>
           <g id="arm1"><line class="uo" stroke="#15132e" stroke-width="22" stroke-linecap="round"/><line class="fo" stroke="#15132e" stroke-width="20" stroke-linecap="round"/><line class="ui" stroke="#f4f6f6" stroke-width="17" stroke-linecap="round"/><line class="fi" stroke="#f4f6f6" stroke-width="15" stroke-linecap="round"/><line class="cuff" stroke="#dfe5e5" stroke-width="16" stroke-linecap="butt"/>
             <g id="vial" opacity="0"><rect x="-6" y="-27" width="12" height="25" rx="3" fill="rgba(255,255,255,.35)" stroke="#e8f4f2" stroke-width="1.5"/><rect id="vialLiq" x="-4.5" y="-16" width="9" height="13" rx="2"/></g>
             <g id="spoon" opacity="0"><line id="spH" stroke="#b07a3f" stroke-width="4.5" stroke-linecap="round"/><line id="spH2" stroke="#d9a15f" stroke-width="1.6" stroke-linecap="round"/><ellipse id="spB" rx="7" ry="4.5" fill="#c58a4a" stroke="#8a5a2a" stroke-width="1.2"/></g>
@@ -134,6 +138,7 @@
       </svg>
       <canvas id="fxc" aria-hidden="true"></canvas>
       <div class="dockbar"><button class="big" id="go2">Reagieren!</button><button class="ghost" id="clear2">Leeren</button></div>
+      <div class="xpbar" id="xpbar"></div>
     </div>
     </div>
     <div class="chips" id="chips"></div>
@@ -158,7 +163,7 @@
 </div>
 
 <nav class="tabs" id="tabs" aria-label="Bereiche">
-  <button data-p="els">Elemente</button><button data-p="stoffe">Stoffe</button><button data-p="geraete">Geräte</button><button data-p="auftr">Aufträge</button><button data-p="lexi">Lexikon</button>
+  <button data-p="els">Elemente</button><button data-p="welt">Welt</button><button data-p="stoffe">Stoffe</button><button data-p="geraete">Geräte</button><button data-p="auftr">Aufträge</button><button data-p="lexi">Lexikon</button>
 </nav>
 <div id="panes">
 <div class="pane" id="p-els">
@@ -167,6 +172,7 @@
 <div class="legend" id="legend"></div>
 
 </div>
+<div class="pane" id="p-welt"></div>
 <div class="pane" id="p-stoffe">
 <h2 class="sec">Deine Stoffe</h2>
 <p class="muted" style="margin:-4px 0 12px">Stufe 2: Mische entdeckte Verbindungen miteinander oder mit Elementen und löse echte Reaktionen aus.</p>

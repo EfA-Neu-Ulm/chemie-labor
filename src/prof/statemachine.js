@@ -7,6 +7,7 @@ import { PRF, face } from './professor.js';
 import { BW } from '../scene/board.js';
 import { blob, g } from '../scene/fx.js';
 import { fetchBusy } from './fetch.js';
+import { inLab } from '../scene/expedition.js';
 
 // ---------- Professor: Zustandsautomat (Leerlauf → Gähnen → Kaffee → Schlaf) ----------
 export const SM = {
@@ -101,7 +102,8 @@ export function busyNow() {
     PRF.toss ||
     state.FALL.length ||
     BW.on ||
-    fetchBusy()
+    fetchBusy() ||
+    !inLab()
   );
 }
 export function drawZZ() {

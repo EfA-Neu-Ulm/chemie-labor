@@ -25,10 +25,13 @@ import { benchSVG } from './scene/bench.js';
 
 import { renderCabinet } from './scene/cabinet.js';
 import { renderRoom } from './scene/room.js';
+import { inLab, renderExpedition } from './scene/expedition.js';
+import { initStory, resetStory } from './game/story.js';
 import { fetchBusy, onFetchReady, request } from './prof/fetch.js';
 
 $('bench').setAttribute('transform', benchSVG());
 renderRoom();
+renderExpedition();
 renderCabinet();
 
 $('els').innerHTML = EL.map(
@@ -39,9 +42,15 @@ $('legend').innerHTML = Object.values(CAT)
   .map(([n, c]) => `<span><span class="swatch" style="background:${c}"></span>${n}</span>`)
   .join('');
 // Elemente holt der Professor aus dem Schrank (prof/fetch.js); Stoffe aus dem Regal kommen direkt ins Glas
+// Solange der Professor unterwegs ist, ruht das Labor
+const away = () => {
+  if (inLab()) return false;
+  say('<h2>Der Professor ist unterwegs</h2><p class="muted">Erst zurück ins Labor – dann geht es hier weiter.</p>');
+  return true;
+};
 $('els').addEventListener('click', (e) => {
   const t = e.target.closest('.tile');
-  if (t) request(t.dataset.s, t);
+  if (t && !away()) request(t.dataset.s, t);
 });
 onFetchReady(react);
 $('chips').addEventListener('click', (e) => {
@@ -50,7 +59,7 @@ $('chips').addEventListener('click', (e) => {
 });
 $('stoffe').addEventListener('click', (e) => {
   const t = e.target.closest('.tile');
-  if (t) add(t.dataset.s, t);
+  if (t && !away()) add(t.dataset.s, t);
 });
 $('lex').addEventListener('click', (e) => {
   const t = e.target.closest('.lx[data-i]');
@@ -78,7 +87,7 @@ $('rlex').addEventListener('click', (e) => {
 document.addEventListener('pointerdown', () => SM.poke(), {
   capture: true,
 });
-$('go').addEventListener('click', react);
+$('go').addEventListener('click', () => away() || react());
 $('jars').addEventListener('click', (e) => {
   const j = e.target.closest('.jar');
   if (!j) return;
@@ -87,12 +96,12 @@ $('jars').addEventListener('click', (e) => {
   BUS.emit('jar:tap', r);
 });
 $('snd').addEventListener('click', () => setSnd(!SND.on));
-$('go2').addEventListener('click', react);
+$('go2').addEventListener('click', () => away() || react());
 $('clear2').addEventListener('click', () => {
   resetBeaker();
   say(intro, true);
 });
-$('ftest').addEventListener('click', flameTest);
+$('ftest').addEventListener('click', () => away() || flameTest());
 $('glex').addEventListener('click', (e) => {
   const t = e.target.closest('.lx[data-g]');
   if (t) show(RF[t.dataset.g], 1, false);
@@ -122,7 +131,7 @@ $('mlist').addEventListener('click', (e) => {
 });
 $('devs').addEventListener('click', (e) => {
   const b = e.target.closest('.dev');
-  if (!b) return;
+  if (!b || away()) return;
   const k = b.dataset.d,
     on = !act(k);
   profPress(k, () => {
@@ -152,6 +161,7 @@ $('reset').addEventListener('click', (e) => {
   }
   state.found.clear();
   state.rxFound.clear();
+  resetStory();
   state.flames.clear();
   state.MST = {
     done: {},
@@ -166,6 +176,7 @@ $('reset').addEventListener('click', (e) => {
   e.target.textContent = 'Fortschritt zurücksetzen';
 });
 initLayout();
+initStory();
 setSnd(SND.on, true);
 say(intro, true);
 drawBeaker();

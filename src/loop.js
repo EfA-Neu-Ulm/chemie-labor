@@ -15,6 +15,7 @@ import { stepFall } from './scene/shelf.js';
 import { stepThermo } from './scene/thermo.js';
 import { perfFrame } from './ui/perf.js';
 import { drawFetch, fetchActive, stepFetch } from './prof/fetch.js';
+import { inLab } from './scene/expedition.js';
 
 // Ziel-Bildraten je Modus
 export const FPS = { aktiv: 60, brenner: 30, ruhig: 20, schlaf: 8 };
@@ -114,7 +115,7 @@ function canvasIdle() {
 }
 export function draw() {
   const { d, s, ox, oy } = state.M;
-  if (canvasIdle()) {
+  if (canvasIdle() || !inLab()) {
     if (!blank) (g.setTransform(1, 0, 0, 1, 0, 0), g.clearRect(0, 0, cv.width, cv.height));
     blank = true;
     return;

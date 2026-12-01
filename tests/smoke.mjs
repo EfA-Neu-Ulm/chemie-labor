@@ -124,6 +124,37 @@ await fetched(page);
 await wait(2600);
 out = (await page.locator('#out').innerText()).replace(/\s+/g, ' ');
 check('Holen: „Reagieren“ wartet und startet dann von selbst', out.includes('Zinksulfid'), out.slice(0, 120));
+
+// ---------- Weltrettung: Kapitel 1 (Schlucht) ----------
+await page.evaluate(() => {
+  localStorage.setItem('chemlab-story', JSON.stringify({ got: ['r:Hochofen', 'r:Kalkbrennen', 'r:Kalk löschen'], done: {}, seen: true }));
+  localStorage.setItem('chemlab', JSON.stringify([...JSON.parse(localStorage.getItem('chemlab') || '[]'), 'Fe2O3'])); // Rost im Regal
+});
+await page.reload();
+await wait(400);
+await tab('welt');
+check('Welt: Losfahren gesperrt, solange Baustoffe fehlen', await page.locator('#gotrip').isDisabled());
+await tab('geraete');
+await page.click('.dev[data-d="h"]'); // Thermit braucht den Brenner
+out = await mixAndReact(['Al', 'Fe2O3'], 3200);
+check('Welt: Reaktion liefert Baustoff', out.includes('Baustoff für die Brücke: Thermit') || out.includes('Alle Baustoffe'), out.slice(0, 160));
+await page.click('#sheetx').catch(() => {});
+await tab('welt');
+await page.click('#gotrip');
+await page.waitForFunction(() => document.getElementById('beaker').dataset.scene === 'canyon', null, { timeout: 8000 });
+check('Welt: Fahrt endet in der Schlucht', true);
+for (const i of [0, 1, 2]) {
+  await page.waitForFunction((n) => !document.querySelector(`#xpbar [data-b="${n}"]`)?.disabled, i, { timeout: 6000 });
+  await page.click(`#xpbar [data-b="${i}"]`);
+}
+await page.waitForSelector('#xphome', { timeout: 8000 });
+out = (await page.locator('#out').innerText()).replace(/\s+/g, ' ');
+check('Welt: Brücke gebaut, Kapitel geschafft', out.includes('gerettet'), out.slice(0, 120));
+await page.click('#sheetx').catch(() => {});
+await page.click('#xphome');
+await page.waitForFunction(() => document.getElementById('beaker').dataset.scene === 'lab', null, { timeout: 8000 });
+const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('chemlab-story')).done.schlucht === true);
+check('Welt: zurück im Labor, Fortschritt gespeichert', saved);
 check('Keine Laufzeitfehler', errors.length === 0, errors.join(' | '));
 
 // ---------- Handy hochkant: App-Layout ----------

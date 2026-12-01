@@ -43,7 +43,8 @@ export function ik(S0, H0, pole) {
 }
 export function drawArm(n, T) {
   const S0 = bodyPt(...SH[n]),
-    pole = n === 1 ? [S0[0] + 22, S0[1] + 150] : [S0[0] - 22, S0[1] + 150],
+    // Ellbogen zeigen nach außen-unten (weg vom Körper) – nach innen würden sich die Oberarme vor dem Bauch kreuzen
+    pole = n === 1 ? [S0[0] - 60, S0[1] + 140] : [S0[0] + 60, S0[1] + 140],
     { E, H } = ik(S0, T, pole),
     el = $('arm' + n);
   const ln = (c, a, b) => {

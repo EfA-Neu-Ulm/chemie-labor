@@ -73,6 +73,14 @@ export function request(s, src) {
   kick();
 }
 
+/** Ein Stück laufen (z. B. in der Schlucht vom Labormobil zur Felskante): von Versatz from nach to */
+export function stroll(from, to) {
+  W.x = from;
+  F.strollTo = to;
+  go('stroll');
+  kick();
+}
+
 /** „Reagieren“ gedrückt, während er noch holt */
 export function wantReact() {
   if (!F.want) profSay('Moment!', 1200);
@@ -133,6 +141,9 @@ export function stepFetch(dt) {
       F.doorTo = 1;
       tone(330, 0.35, { f2: 470, type: 'triangle', vol: 0.03 }); // Tür knarzt leise
     }
+  } else if (F.st === 'stroll') {
+    W.look = [F.strollTo > W.x ? 1.8 : -1.8, 0];
+    if (walkTo(F.strollTo, dt)) go('home');
   } else if (F.st === 'open') {
     W.look = [-2.4, 0.6];
     if (F.door > 0.95) {

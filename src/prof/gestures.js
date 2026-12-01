@@ -17,10 +17,13 @@ export const SH = {
     1: [244, 74],
     2: [326, 74],
   },
+  // Ruhepose: Hände liegen fast senkrecht unter den Schultern auf dem Pult (Winkel in Grad, Länge Schulter → Hand)
   REST = {
-    1: [100, 92],
-    2: [80, 92],
+    1: [89, 98],
+    2: [91, 98],
   };
+// Von der Ruhepose (Arm n) zu einem Ziel (Winkel a, Länge l) überblenden – k = 0 … 1
+const fromRest = (n, a, l, k) => ({ a: REST[n][0] + (a - REST[n][0]) * k, l: REST[n][1] + (l - REST[n][1]) * k });
 export const restPt = (n) => {
   const [a, l] = REST[n],
     [sx, sy] = SH[n];
@@ -48,8 +51,7 @@ export const GEST = {
       const P = toPose(1, ...toWorld(159, 8));
       return {
         1: {
-          a: 100 + (P.a - 100) * k,
-          l: 92 + (P.l - 92) * k,
+          ...fromRest(1, P.a, P.l, k),
           vial:
             k > 0.05
               ? {
@@ -98,8 +100,8 @@ export const GEST = {
       const k = hump(u, 0.3, 1.6, 0.3);
       return {
         1: {
-          a: 100 - 153.7 * k + Math.sin(u * 18) * 8 * k,
-          l: 92 - 31 * k + Math.sin(u * 18) * 3 * k,
+          a: fromRest(1, -53.7, 61, k).a + Math.sin(u * 18) * 8 * k,
+          l: fromRest(1, -53.7, 61, k).l + Math.sin(u * 18) * 3 * k,
         },
       };
     },
@@ -178,8 +180,7 @@ export const GEST = {
       const k = hump(u, 0.25, 0.45, 0.3);
       return {
         2: {
-          a: 80 + (g2.a - 80) * k,
-          l: 92 + (g2.l - 92) * k,
+          ...fromRest(2, g2.a, g2.l, k),
         },
       };
     },
@@ -208,8 +209,8 @@ export const GEST = {
       const k = hump(u, 0.35, 1.5, 0.35);
       return {
         2: {
-          a: 80 - 189.4 * k + Math.sin(u * 30) * 5 * k,
-          l: 92 - 14 * k,
+          a: fromRest(2, -109.4, 78, k).a + Math.sin(u * 30) * 5 * k,
+          l: fromRest(2, -109.4, 78, k).l,
         },
       };
     },
@@ -247,14 +248,8 @@ export const GEST = {
     pose(u) {
       const k = hump(u, 0.25, 1.1, 0.3);
       return {
-        1: {
-          a: 100 + 140 * k,
-          l: 92 - 12 * k,
-        },
-        2: {
-          a: 80 - 140 * k,
-          l: 92 - 12 * k,
-        },
+        1: fromRest(1, 240, 80, k),
+        2: fromRest(2, -60, 80, k),
       };
     },
     body(u) {
@@ -271,15 +266,20 @@ export const GEST = {
     pose(u) {
       const k = hump(u, 0.5, 1.2, 0.5) * 0.9;
       return {
-        1: {
-          a: 100 + 140 * k,
-          l: 92 - 12 * k,
-        },
-        2: {
-          a: 80 - 140 * k,
-          l: 92 - 12 * k,
-        },
+        1: fromRest(1, 240, 80, k),
+        2: fromRest(2, -60, 80, k),
       };
+    },
+  },
+  // auf etwas rechts zeigen (z. B. auf die Baustelle in der Schlucht)
+  point: {
+    arms: [2],
+    pri: 45,
+    dur: 1.6,
+    look: [2.4, 0.4],
+    tilt: (u) => 4 * hump(u, 0.25, 1.3, 0.3),
+    pose(u) {
+      return { 2: fromRest(2, -12 + Math.sin(u * 9) * 3 * hump(u, 0.25, 1.3, 0.3), 108, hump(u, 0.25, 1.3, 0.3)) };
     },
   },
   flinch: {

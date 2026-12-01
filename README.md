@@ -39,6 +39,7 @@ src/
     substances.js      Verbindungen R[] (Formel, Name, Farbe, Effekt, Text) + Eigenschaften
     reactions.js       Reaktionen RX[] zwischen Stoffen inkl. Gerätebedingungen q[]
     missions.js        Aufträge MS[] und Flammenfarben FLM
+    story.js           Weltrettung: Kapitel (Ort, Notfall, Baustoffe tasks[], Bauschritte build[])
     valences.js        Wertigkeiten, berechenbare Stoffe, Legierungen
     thermo.js          Stoffdaten: Bildungsenthalpie ΔfH°, Zustand, Löslichkeit, Gefahren (TH)
                        + ausgeglichene Gleichung und ΔH jeder Reaktion (RXT)
@@ -151,6 +152,15 @@ Höhere `pri` gewinnt, wenn zwei Gesten denselben Arm wollen. `at: [[zeit, fn]]`
 **Neuer Sound** – Funktion in `audio/sound.js` (Bausteine `tone()` und `noise()`), dann in `wiring.js` mit `BUS.on(…)` verbinden.
 
 **Neuer Effekt** – im Canvas-Teil `scene/fx.js`: Partikel in `step()` erzeugen, in `drawFx()` zeichnen.
+
+## Weltrettung (Reiter „Welt“)
+
+Der Professor rettet die Welt Kapitel für Kapitel (`data/story.js`, Ablauf in `game/story.js`):
+im Labor die Baustoffe herstellen (Ziele wie bei Aufträgen, z. B. `r:Hochofen`) → „Losfahren“ →
+Fahrt mit dem Labormobil → vor Ort die Bauschritte antippen. Fahrt und Schlucht liegen als eigene Szenen
+in derselben SVG (`scene/expedition.js`, umgeschaltet über `data-scene` = lab | trip | canyon); der Professor
+ist derselbe, in der Schlucht nur verkleinert. Kapitel mit `soon: true` erscheinen gesperrt auf der Karte.
+Fortschritt: `localStorage` → `chemlab-story`.
 
 ## Layout
 
