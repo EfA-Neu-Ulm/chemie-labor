@@ -54,7 +54,10 @@ function apply() {
 
 // ---------- Reiter ----------
 export function showTab(p) {
-  document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.p === p));
+  document.querySelectorAll('#tabs button').forEach((b) => {
+    b.classList.toggle('on', b.dataset.p === p);
+    if (b.dataset.p === p) b.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); // auf schmalen Handys sichtbar halten
+  });
   document.querySelectorAll('.pane').forEach((x) => x.classList.toggle('on', x.id === 'p-' + p));
   try {
     localStorage.setItem('chemlab-tab', p);

@@ -169,6 +169,9 @@ h2.sec{font-size:24px;margin:30px 0 12px}
 :is(html.app,html.side) .tabs button{flex:1 1 0;min-width:0;background:var(--panel);border:2.5px solid var(--ol);box-shadow:0 3px 0 var(--ol);color:var(--soft);border-radius:999px;padding:6px 2px;font:800 13px Nunito,system-ui,sans-serif;cursor:pointer;min-height:36px;white-space:nowrap}
 :is(html.app,html.side) .tabs button.on{background:var(--acc2);color:var(--ol);transform:translateY(2px);box-shadow:0 1px 0 var(--ol)}
 :is(html.app,html.side) .tabs{padding:8px 8px 10px}
+/* Handy hochkant: sechs Reiter kompakt; Text wird nie abgeschnitten – reicht der Platz nicht, lässt sich die Leiste wischen */
+html.app .tabs{gap:2px;padding:8px 5px 10px}
+html.app .tabs button{flex:1 1 auto;min-width:max-content;padding:6px 5px;font-size:12px;border-width:2px}
 /* Bereiche: jeder scrollt für sich und merkt sich seine Position */
 :is(html.app,html.side) #panes{flex:1;min-height:0;position:relative}
 :is(html.app,html.side) .pane{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 12px calc(24px + env(safe-area-inset-bottom));visibility:hidden;pointer-events:none}
