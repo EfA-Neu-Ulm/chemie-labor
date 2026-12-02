@@ -156,10 +156,15 @@ Höhere `pri` gewinnt, wenn zwei Gesten denselben Arm wollen. `at: [[zeit, fn]]`
 ## Weltrettung (Reiter „Welt“)
 
 Der Professor rettet die Welt Kapitel für Kapitel (`data/story.js`, Ablauf in `game/story.js`):
-im Labor die Baustoffe herstellen (Ziele wie bei Aufträgen, z. B. `r:Hochofen`) → „Losfahren“ →
-Fahrt mit dem Labormobil → vor Ort die Bauschritte antippen. Fahrt und Schlucht liegen als eigene Szenen
-in derselben SVG (`scene/expedition.js`, umgeschaltet über `data-scene` = lab | trip | canyon); der Professor
-ist derselbe, in der Schlucht nur verkleinert. Kapitel mit `soon: true` erscheinen gesperrt auf der Karte.
+1 Schlucht (Brücke bauen), 2 Smog über Neustadt, 3 Saurer Regen in Tannengrund, 4 Ölpest in der Möwenbucht.
+Im Labor die Aufgaben lösen (Ziele wie bei Aufträgen, z. B. `r:Hochofen`; ein Array heißt „eins davon genügt“) →
+„Losfahren“ → Fahrt mit dem Labormobil → vor Ort die Schritte antippen. Fahrt und Einsatzort liegen als eigene Szenen
+in derselben SVG (`scene/expedition.js`, umgeschaltet über `data-scene` = lab | trip | site); jeder Ort ist eine
+Funktion in `scene/sites.js` (SVG + Standort des Professors), die Bauschritte schalten Teile per CSS-Klasse
+`has-<teil>` / `anim-<teil>` auf `#site` sichtbar (styles.css). Der Professor ist derselbe, vor Ort nur verkleinert.
+**Neues Kapitel:** Eintrag in `STORY`, Szene in `SITES`, CSS für die Teile, Ort auf der Weltkarte (`PLACES` in `game/story.js`).
+`tests/unit/story.test.js` prüft, dass jede Aufgabe auslösbar ist und jede Szene existiert.
+Kapitel mit `soon: true` erscheinen gesperrt auf der Karte.
 Fortschritt: `localStorage` → `chemlab-story`.
 
 ## Layout

@@ -213,13 +213,13 @@ html.side .sheetx{grid-column:2;grid-row:3;align-self:end;margin:0 14px 16px;pos
 /* sehr flache Fenster (Handy quer): kompakter */
 @media (max-height:500px){html.side header{display:none}html.side .tabs{grid-row:1/3;align-self:start}html.side{--labW:min(55vw,calc((100dvh - 96px) * .878 + 20px))}html.side .lab svg{max-height:calc(100dvh - 96px)}html.side .tabs button{min-height:32px;padding:4px 2px}}
 
-/* ---------- Unterwegs: Szenen umschalten (lab | trip | canyon) ---------- */
-#trip,#canyon{display:none}
-#beaker[data-scene=trip] #trip,#beaker[data-scene=canyon] #canyon{display:inline}
-#beaker[data-scene=trip] :is(#room,#shelfwall,#board,#cab,#bench,#desk,#prof),#beaker[data-scene=canyon] :is(#room,#shelfwall,#board,#cab,#bench,#desk,#bub){display:none}
-#lab:is([data-scene=trip],[data-scene=canyon]) :is(.dockbar,.chips){display:none!important}
+/* ---------- Unterwegs: Szenen umschalten (lab | trip | site) ---------- */
+#trip,#site{display:none}
+#beaker[data-scene=trip] #trip,#beaker[data-scene=site] #site{display:inline}
+#beaker[data-scene=trip] :is(#room,#shelfwall,#board,#cab,#bench,#desk,#prof),#beaker[data-scene=site] :is(#room,#shelfwall,#board,#cab,#bench,#desk,#bub){display:none}
+#lab:is([data-scene=trip],[data-scene=site]) :is(.dockbar,.chips){display:none!important}
 .xpbar{display:none}
-#lab:is([data-scene=trip],[data-scene=canyon]) .xpbar{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;position:relative;z-index:2;min-height:50px}
+#lab:is([data-scene=trip],[data-scene=site]) .xpbar{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;position:relative;z-index:2;min-height:50px}
 .xpbar .big{flex:1}
 .xpmsg{flex:1;align-self:center;text-align:center;font:400 20px/1.2 var(--comic);letter-spacing:.5px;color:var(--acc2);text-shadow:2px 2px 0 var(--ol)}
 .xbtn{flex:1 1 0;min-height:50px;border:2.5px solid var(--ol);border-radius:14px;background:var(--acc);color:var(--ol);font:800 14px/1.15 Nunito,sans-serif;box-shadow:0 4px 0 var(--ol);cursor:pointer;padding:4px 6px}
@@ -238,29 +238,106 @@ html.side .sheetx{grid-column:2;grid-row:3;align-self:end;margin:0 14px 16px;pos
 @keyframes lane{to{transform:translateX(-40px)}}
 @keyframes bounce{to{transform:translateY(-2.5px)}}
 @keyframes puff2{0%{transform:translate(0,0) scale(.5);opacity:.9}100%{transform:translate(-50px,-14px) scale(1.6);opacity:0}}
-/* Schlucht und Brückenbau */
-#canyon .river{animation:shimmer 2.6s ease-in-out infinite alternate}
+/* Einsatzorte (scene/sites.js) – gemeinsam: Wolken, Vögel, Leute jubeln */
+/* Kapitel 1: Schlucht und Brückenbau */
+#site .river{animation:shimmer 2.6s ease-in-out infinite alternate}
+#site .cloud{animation:drift 26s ease-in-out infinite alternate}#site .cloud:nth-of-type(2){animation-duration:34s;animation-delay:-9s}#site .cloud:nth-of-type(3){animation-duration:30s;animation-delay:-17s}
+#site .birds{animation:fly 17s linear infinite}#site .bird{transform-box:fill-box;transform-origin:center;animation:flap .3s ease-in-out infinite alternate}#site .bird:nth-child(2){animation-delay:.1s}#site .bird:nth-child(3){animation-delay:.2s}
+@keyframes drift{to{transform:translateX(46px)}}@keyframes fly{from{transform:translate(-80px,10px)}50%{transform:translate(190px,-6px)}to{transform:translate(460px,8px)}}@keyframes flap{to{transform:scaleY(.35)}}
 @keyframes shimmer{to{transform:translateX(-10px)}}
-#canyon .pillar{transform:translateY(84px)}
-#canyon.has-pillars .pillar{transform:none}
-#canyon.anim-pillars .pillar{transition:transform 1.6s cubic-bezier(.2,.8,.3,1)}
-#canyon.anim-pillars .pillar+.pillar{transition-delay:.25s}
+#site .pillar{transform:translateY(360px)}
+#site.has-pillars .pillar{transform:none}
+#site.anim-pillars .pillar{transition:transform 1.7s cubic-bezier(.2,.8,.3,1)}
+#site.anim-pillars .pillar+.pillar{transition-delay:.25s}
 #girder{transform:translateX(-330px);opacity:0}
-#canyon.has-girder #girder{transform:none;opacity:1}
-#canyon.anim-girder #girder{transition:transform 1.8s cubic-bezier(.3,.9,.3,1.05),opacity .25s}
+#site.has-girder #girder{transform:none;opacity:1}
+#site.anim-girder #girder{transition:transform 1.8s cubic-bezier(.3,.9,.3,1.05),opacity .25s}
 .weld .wglow{fill:#ffb347;opacity:0}.weld .spark{opacity:0}
-#canyon.has-welded .weld .wglow{opacity:1;fill:#55598c}
-#canyon.anim-welded .weld .wglow{animation:weldglow 2s ease-out forwards}
-#canyon.anim-welded .weld .spark{animation:sparks .16s steps(2) 11}
-#canyon.anim-welded .weld:nth-child(2) :is(.wglow,.spark){animation-delay:.15s}#canyon.anim-welded .weld:nth-child(3) :is(.wglow,.spark){animation-delay:.3s}#canyon.anim-welded .weld:nth-child(4) :is(.wglow,.spark){animation-delay:.45s}
+#site.has-welded .weld .wglow{opacity:1;fill:#55598c}
+#site.anim-welded .weld .wglow{animation:weldglow 2s ease-out forwards}
+#site.anim-welded .weld .spark{animation:sparks .16s steps(2) 11}
+#site.anim-welded .weld:nth-child(2) :is(.wglow,.spark){animation-delay:.15s}#site.anim-welded .weld:nth-child(3) :is(.wglow,.spark){animation-delay:.3s}#site.anim-welded .weld:nth-child(4) :is(.wglow,.spark){animation-delay:.45s}
 @keyframes weldglow{0%{opacity:1;fill:#fff6a0;r:7px}40%{fill:#ff8a3c;r:6px}100%{opacity:1;fill:#55598c;r:4.5px}}
 @keyframes sparks{0%{opacity:1}100%{opacity:0}}
 #car{transform:none}
-#canyon.has-car #car{transform:translateX(480px)}
-#canyon.anim-car #car{transition:transform 3.6s cubic-bezier(.45,0,.4,1) .5s}
-#canyon .folk{transform-box:fill-box}
-#canyon.anim-cheer .folk{animation:hop .4s ease-in-out 8 alternate}
+#site.has-car #car{transform:translateX(480px)}
+#site.anim-car #car{transition:transform 3.6s cubic-bezier(.45,0,.4,1) .5s}
+#site .folk{transform-box:fill-box}
+#site.anim-cheer .folk{animation:hop .4s ease-in-out 8 alternate}
 @keyframes hop{to{transform:translateY(-6px)}}
+
+/* gemeinsam: Himmel wird sauber, Sonne kommt raus */
+#site .clean,#site .sun{opacity:0;transition:opacity 2.4s}
+#site.has-clean :is(.clean,.sun){opacity:1}
+/* Kapitel 2: Smog über Neustadt */
+#site .smog{animation:drift 22s ease-in-out infinite alternate;transition:opacity 2s;opacity:.92}
+#site.has-kat .smog{opacity:.62}#site.has-filter .smog{opacity:.32}#site.has-clean .smog{opacity:0}
+#site .car{animation:drive 7s linear infinite}#site .car.c2{animation:drive2 9.5s linear infinite}
+@keyframes drive{from{transform:translateX(-60px)}to{transform:translateX(440px)}}
+@keyframes drive2{from{transform:translateX(440px) scaleX(-1)}to{transform:translateX(-60px) scaleX(-1)}}
+#site .exh circle{transform-box:fill-box;transform-origin:center;animation:exh 1s linear infinite}#site .exh circle:nth-child(2){animation-delay:.33s}#site .exh circle:nth-child(3){animation-delay:.66s}
+@keyframes exh{from{transform:translate(0,0) scale(.6);opacity:.9}to{transform:translate(-16px,-8px) scale(1.7);opacity:0}}
+#site.has-kat .exh{opacity:.25}#site.has-kat .exh circle{fill:#e6e1ee}
+#site .kat{opacity:0;transform-box:fill-box;transform-origin:center}
+#site.has-kat .kat{opacity:1;animation:twinkle 1.4s ease-in-out infinite}
+@keyframes twinkle{50%{transform:scale(.55) rotate(45deg)}}
+#site .smoke circle{transform-box:fill-box;transform-origin:center;animation:chimney 2.4s linear infinite;transition:fill 1.2s}
+#site .smoke circle:nth-child(2){animation-delay:.6s}#site .smoke circle:nth-child(3){animation-delay:1.2s}#site .smoke circle:nth-child(4){animation-delay:1.8s}
+@keyframes chimney{from{transform:translate(0,0) scale(.5);opacity:.95}to{transform:translate(14px,-46px) scale(1.6);opacity:0}}
+#site.has-filter .smoke circle{fill:#f4f2ff}
+#site .scrubber{transform:translateY(84px)}
+#site.has-filter .scrubber{transform:none}#site.anim-filter .scrubber{transition:transform 1.6s cubic-bezier(.2,.9,.3,1.1)}
+#site .tree{transform:scale(0);transform-box:fill-box;transform-origin:50% 100%}
+#site.has-trees .tree{transform:none}#site.anim-trees .tree{transition:transform .9s cubic-bezier(.3,1.6,.5,1)}
+/* Kapitel 3: Saurer Regen in Tannengrund */
+#site .fir{fill:#9a8550;transition:fill 1.8s}
+#site.has-fert .fir{fill:#3f9a4a}#site .r2 .fir{transition-delay:.4s}#site .r3 .fir{transition-delay:.8s}
+#site .lake{fill:#b8c060;transition:fill 2s .6s}#site.has-lime .lake{fill:#4fb6ff}
+#site .ph{opacity:0;transform:translateY(16px);transition:opacity .4s,transform .6s cubic-bezier(.3,1.6,.5,1)}
+#site.has-ph .ph{opacity:1;transform:none}
+#site .ph7{opacity:0;transition:opacity .6s 1.2s}#site .ph4{transition:opacity .6s 1.2s}
+#site.has-lime .ph4{opacity:0}#site.has-lime .ph7{opacity:1}
+#site .rain{stroke:#d8d86a;stroke-width:1.7;stroke-linecap:round;animation:rainfall .5s linear infinite;transition:stroke 1.6s,opacity 2s}
+@keyframes rainfall{from{transform:translate(0,-12px)}to{transform:translate(-4px,14px)}}
+#site.has-fert .rain{stroke:#9fd8ff}
+#site.has-heal :is(.rain,.rcloud,.fsmoke){opacity:0;transition:opacity 2s}
+#site .rainbow{opacity:0;transition:opacity 2s 1s}#site.has-heal .rainbow{opacity:.8}
+#site .sprouts{transform:scale(0);transform-box:fill-box;transform-origin:50% 100%;transition:transform .8s cubic-bezier(.3,1.6,.5,1) .8s}#site.has-fert .sprouts{transform:none}
+#site .deer{transition:transform 3s ease-out .6s}#site.has-heal .deer{transform:translateX(-150px)}
+#site .fsmoke circle{transform-box:fill-box;animation:chimney 2.6s linear infinite}#site .fsmoke circle:nth-child(2){animation-delay:1.3s}
+#site .birds.late{opacity:0;transition:opacity 1s}#site.has-heal .birds.late{opacity:1}
+#site .drone{display:none}
+#site.anim-lime .drone{display:inline;animation:flyby 2.6s ease-in-out forwards}
+@keyframes flyby{from{transform:translateX(-60px)}to{transform:translateX(440px)}}
+#site .drone .rotor{transform-box:fill-box;transform-origin:center;animation:rotor .12s linear infinite}
+@keyframes rotor{50%{transform:scaleX(.2)}}
+#site .dust circle{animation:dustfall .7s linear infinite}#site .dust circle:nth-child(even){animation-delay:.35s}
+@keyframes dustfall{from{transform:translateY(0);opacity:.9}to{transform:translateY(60px);opacity:0}}
+/* Kapitel 4: Ölpest in der Möwenbucht */
+#site .seaclean{opacity:0;transition:opacity 2.4s}#site.has-bact .seaclean{opacity:1}
+#site .waves{animation:shimmer 3s ease-in-out infinite alternate}
+#site .beam{animation:flicker 4s steps(1) infinite}
+#site .oil{transform-box:fill-box;transform-origin:center;transition:transform 1.6s ease-in-out,opacity 1.8s}
+#site.has-burn .oil{transform:scale(.6)}#site.has-coal .oil{transform:scale(.3)}#site.has-bact .oil{opacity:0}
+#site .fire{opacity:0}
+#site.anim-burn .fire{animation:burnfire 2s ease-out forwards}
+@keyframes burnfire{0%{opacity:0}15%,70%{opacity:1}100%{opacity:0}}
+#site .fl{transform-box:fill-box;transform-origin:50% 100%;animation:flame .25s ease-in-out infinite alternate}#site .fl:nth-child(even){animation-delay:.12s}
+@keyframes flame{to{transform:scale(.85,1.15)}}
+#site .coal{opacity:0}
+#site.anim-coal .coal{animation:coalfall 1.8s ease-in forwards}
+@keyframes coalfall{0%{transform:translateY(-90px);opacity:1}80%{opacity:1}100%{transform:translateY(40px);opacity:0}}
+#site .sacks{opacity:0;transition:opacity .6s .9s}#site.has-coal .sacks{opacity:1}
+#site .blobs{transition:opacity 1.4s .8s}#site.has-coal .blobs{opacity:0}
+#site .o2,#site .bact{opacity:0}
+#site.anim-bact .o2{opacity:1}#site.anim-bact .o2 circle{animation:bubrise 1.2s linear 2 forwards}#site.anim-bact .o2 circle:nth-child(even){animation-delay:.4s}
+#site.anim-bact .bact{animation:bactglow 2.4s ease-in-out forwards}
+@keyframes bactglow{0%{opacity:0}25%,70%{opacity:1}100%{opacity:0}}
+#site .gulls{opacity:0}#site.has-gulls .gulls{opacity:1;animation:fly 11s linear infinite}
+#site .gulls path{transform-box:fill-box;transform-origin:center;animation:flap .3s ease-in-out infinite alternate}
+#site.has-gulls .sadgulls{opacity:0;transition:opacity .8s}
+#site .fish{opacity:0}#site.anim-gulls .fish{animation:jump 1.4s ease-in-out .8s 3}
+@keyframes jump{0%{opacity:0;transform:translate(0,10px)}20%{opacity:1}50%{transform:translate(14px,-22px) rotate(-30deg)}80%{opacity:1}100%{opacity:0;transform:translate(28px,10px) rotate(30deg)}}
 
 /* ---------- Reiter „Welt“ ---------- */
 #tabs button.ping{animation:ping 1.2s ease-in-out infinite}
