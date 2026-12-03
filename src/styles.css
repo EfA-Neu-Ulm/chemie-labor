@@ -71,7 +71,7 @@ button{font-family:inherit}
 .devs .dl{color:var(--soft);font-size:13px;font-weight:800;margin-right:2px}
 .dev{flex:1 1 92px;border:2.5px solid var(--ol);background:var(--panel);box-shadow:0 4px 0 var(--ol);color:var(--ink);border-radius:12px;min-height:46px;padding:0 10px;font-weight:800;font-size:14px;cursor:pointer}
 .dev.on{color:var(--ol);transform:translateY(2px);box-shadow:0 2px 0 var(--ol)}.dev[data-d=h].on{background:#7cb8ff}.dev[data-d=c].on{background:#a8eeff}
-.dev[data-d=k].on{background:#dfe4ea}.dev[data-d=p].on{background:#ffd84d}.dev[data-d=u].on{background:#c8a8ff}
+.dev[data-d=k].on{background:#dfe4ea}.dev[data-d=p].on{background:#ffd84d}.dev[data-d=u].on{background:#c8a8ff}.dev[data-d=e].on{background:#8cff5a}
 .ghost{border:2.5px solid var(--ol);background:var(--panel);box-shadow:0 4px 0 var(--ol);color:var(--ink);border-radius:14px;min-height:54px;padding:0 16px;font-weight:800;cursor:pointer}
 button:focus-visible,.tile:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
 .card{background:var(--riv),var(--panel);border:3px solid var(--ol);border-radius:22px;padding:20px;min-height:240px;box-shadow:5px 5px 0 var(--ol)}
@@ -375,6 +375,33 @@ html.side .sheetx{grid-column:2;grid-row:3;align-self:end;margin:0 14px 16px;pos
 #site .wf{transform-box:fill-box;transform-origin:0 50%;animation:wave .5s ease-in-out infinite alternate}
 @keyframes wave{to{transform:skewY(-8deg) scaleX(.9)}}
 #site.has-surrender .vsmoke{display:none}
+
+/* ---------- Aufbau-Modus: Lager, Fundorte, Anlagen, Händler ---------- */
+html:not(.aufbau) #tabs [data-p=lager]{display:none}
+#mode[aria-pressed=true]{background:var(--acc);color:var(--ol)}
+.tile .cnt{position:absolute;top:3px;right:4px;min-width:18px;height:18px;border-radius:9px;background:var(--ol);color:#fff;font:800 11px/18px Nunito,sans-serif;text-align:center;padding:0 4px}
+.tile.none{filter:grayscale(.85);opacity:.45}
+.invlist{display:flex;flex-wrap:wrap;gap:6px}
+.inv{border:2px solid var(--ol);border-radius:999px;padding:3px 10px;font:600 14px Fredoka,sans-serif;box-shadow:0 2px 0 var(--ol)}
+.inv sub{font-size:.65em}.inv b{font-family:Nunito,sans-serif;margin-left:2px}
+.sec2{font:400 20px/1.1 var(--comic);letter-spacing:.4px;color:var(--acc2);text-shadow:2px 2px 0 var(--ol);margin:20px 0 10px}
+.spots{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.spot{background:var(--panel2);border:2.5px solid var(--ol);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.spot .spot-t{font-size:16px}.spot .sm,.offers .sm{font-size:13px;color:var(--soft)}
+.spot .xbtn{flex:none;min-height:42px}
+.plantrow{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1.5px dashed #4a4f93;padding-top:6px}
+.plantrow .lv{font-weight:800;color:#cfffbf;font-size:13px}
+.ghost.small{min-height:34px;font-size:12px;padding:0 8px;box-shadow:0 3px 0 var(--ol)}
+.ghost.small:disabled{opacity:.6}
+.miss{color:#ff9aa8}
+.offer{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:2.5px solid var(--ol);border-radius:14px;background:var(--panel2);margin-bottom:6px;font:600 16px Fredoka,sans-serif}
+.offer sub{font-size:.65em}.offer .xbtn{flex:none;min-height:38px;padding:0 12px}
+.mok.eco{background:#2f3e2e;box-shadow:inset 0 0 0 2px #ffd84d}
+#site .plant{display:none}
+#site:is(.has-plant-luft) .p-luft,#site.has-plant-wald .p-wald,#site.has-plant-steinbruch .p-steinbruch,#site.has-plant-mine .p-mine,#site.has-plant-fluss .p-fluss,#site.has-plant-meer .p-meer,#site.has-plant-vulkan .p-vulkan{display:inline}
+#site .gain{font:600 12px Fredoka,sans-serif;fill:#fff;stroke:#15132e;stroke-width:3px;paint-order:stroke;animation:gainup 1.9s ease-out forwards}
+@keyframes gainup{from{transform:translateY(12px);opacity:0}20%{opacity:1}75%{opacity:1}to{transform:translateY(-28px);opacity:0}}
+#site .wind{animation:shimmer 2s ease-in-out infinite alternate}
 
 /* ---------- Reiter „Welt“ ---------- */
 #tabs button.ping{animation:ping 1.2s ease-in-out infinite}

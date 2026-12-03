@@ -271,6 +271,18 @@ export const GEST = {
       };
     },
   },
+  // sich bücken und etwas aufheben (Sammeln im Aufbau-Modus)
+  pick: {
+    arms: [2],
+    pri: 45,
+    dur: 1.1,
+    look: [1.2, 2.2],
+    lean: (u) => 10 * hump(u, 0.25, 0.75, 0.3),
+    tilt: (u) => 6 * hump(u, 0.25, 0.75, 0.3),
+    pose(u) {
+      return { 2: fromRest(2, 70, 110, hump(u, 0.25, 0.75, 0.3)) };
+    },
+  },
   // auf etwas rechts zeigen (z. B. auf die Baustelle in der Schlucht)
   point: {
     arms: [2],

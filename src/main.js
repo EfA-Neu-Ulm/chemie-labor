@@ -27,6 +27,7 @@ import { renderCabinet } from './scene/cabinet.js';
 import { renderRoom } from './scene/room.js';
 import { inLab, renderExpedition } from './scene/expedition.js';
 import { initStory, resetStory } from './game/story.js';
+import { empty, extraStoffe, initEconomy, resetEco, take } from './game/economy.js';
 import { fetchBusy, onFetchReady, request } from './prof/fetch.js';
 
 $('bench').setAttribute('transform', benchSVG());
@@ -59,7 +60,9 @@ $('chips').addEventListener('click', (e) => {
 });
 $('stoffe').addEventListener('click', (e) => {
   const t = e.target.closest('.tile');
-  if (t && !away()) add(t.dataset.s, t);
+  if (!t || away()) return;
+  if (take(t.dataset.s)) add(t.dataset.s, t);
+  else empty(t.dataset.s);
 });
 $('lex').addEventListener('click', (e) => {
   const t = e.target.closest('.lx[data-i]');
@@ -162,6 +165,7 @@ $('reset').addEventListener('click', (e) => {
   state.found.clear();
   state.rxFound.clear();
   resetStory();
+  resetEco();
   state.flames.clear();
   state.MST = {
     done: {},
@@ -177,6 +181,16 @@ $('reset').addEventListener('click', (e) => {
 });
 initLayout();
 initStory();
+initEconomy();
+// Aufbau-Modus: Stoffe aus dem Lager erscheinen unter „Deine Stoffe“ (nur neu zeichnen, wenn sich die Auswahl ändert)
+{
+  let shown = '';
+  const upd = () => {
+    const k = extraStoffe().join();
+    if (k !== shown) (shown = k), renderLex();
+  };
+  BUS.on('eco:change', upd).on('eco:mode', () => ((shown = extraStoffe().join()), renderLex()));
+}
 setSnd(SND.on, true);
 say(intro, true);
 drawBeaker();

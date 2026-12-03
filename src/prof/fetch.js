@@ -19,6 +19,7 @@ import { flyFrom } from '../ui/fly.js';
 import { kick } from '../loop.js';
 import { SH } from './gestures.js';
 import { profSay } from './professor.js';
+import { empty, refund, take } from '../game/economy.js';
 
 const CAB_X = -165, // Körperversatz vor dem Schrank
   SPEED = 220, // Laufgeschwindigkeit (Szeneneinheiten pro Sekunde)
@@ -59,11 +60,12 @@ export function onFetchReady(f) {
 
 /** Element antippen: bestellen (oder ohne Animation sofort einfüllen) */
 export function request(s, src) {
-  if (RM) return add(s, src);
   if (total() + pending() >= 30) {
     say('<h2>Becherglas voll</h2><p class="muted">Mehr als 30 Atome passen nicht hinein. Reagieren lassen oder leeren.</p>');
     return;
   }
+  if (!take(s)) return empty(s); // Aufbau-Modus: ein Stück aus dem Lager
+  if (RM) return add(s, src);
   if ($('lab').dataset.done) resetBeaker();
   const sameTrip = ['home', 'toCab', 'open', 'grab'].includes(F.st);
   (sameTrip ? F.trip : F.next).push(s);
@@ -74,9 +76,11 @@ export function request(s, src) {
 }
 
 /** Ein Stück laufen (z. B. in der Schlucht vom Labormobil zur Felskante): von Versatz from nach to */
-export function stroll(from, to) {
+export function stroll(from, to, speed = SPEED, done = null) {
   W.x = from;
   F.strollTo = to;
+  F.strollSpeed = speed;
+  F.strollDone = done;
   go('stroll');
   kick();
 }
@@ -89,6 +93,7 @@ export function wantReact() {
 
 /** Becherglas geleert: alles fallen lassen und zurück ans Pult */
 export function cancelFetch() {
+  refund([...F.trip, ...F.next, ...F.carry, ...F.fly.map((b) => b.s)]);
   F.trip = [];
   F.next = [];
   F.carry = [];
@@ -104,9 +109,9 @@ function go(st) {
   F.t0 = state.bT;
 }
 
-function walkTo(x, dt) {
+function walkTo(x, dt, speed = SPEED) {
   const d = x - W.x,
-    mv = Math.min(Math.abs(d), SPEED * dt);
+    mv = Math.min(Math.abs(d), speed * dt);
   W.x += Math.sign(d) * mv;
   W.phase += mv / STRIDE;
   W.legs = Math.min(1, W.legs + dt * 6);
@@ -143,7 +148,12 @@ export function stepFetch(dt) {
     }
   } else if (F.st === 'stroll') {
     W.look = [F.strollTo > W.x ? 1.8 : -1.8, 0];
-    if (walkTo(F.strollTo, dt)) go('home');
+    if (walkTo(F.strollTo, dt, F.strollSpeed)) {
+      go('home');
+      const f = F.strollDone;
+      F.strollDone = null;
+      f && f();
+    }
   } else if (F.st === 'open') {
     W.look = [-2.4, 0.6];
     if (F.door > 0.95) {

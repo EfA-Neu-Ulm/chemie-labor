@@ -12,6 +12,7 @@ import { DEV } from './devices.js';
 import { blob, fl, g, shape, stopFx } from './fx.js';
 import { SHH, drawJarAt, renderShelf } from './shelf.js';
 import { BENCH, toWorld } from './bench.js';
+import { refund } from '../game/economy.js';
 import { say } from '../ui/cards.js';
 
 export function atomEl(s) {
@@ -521,12 +522,16 @@ export function add(s, src, entry) {
   });
 }
 export function removeOne(s) {
+  if (!state.mix[s]) return;
+  if (!state.ecoDone) refund([s]);
   state.mix[s]--;
   if (!state.mix[s]) delete state.mix[s];
   state.order.splice(state.order.lastIndexOf(s), 1);
   drawBeaker();
 }
 export function resetBeaker() {
+  if (!state.ecoDone) refund(state.order); // Aufbau-Modus: nichts reagiert → alles zurück ins Lager
+  state.ecoDone = false;
   state.mix = {};
   state.order = [];
   state.lastRx = null;

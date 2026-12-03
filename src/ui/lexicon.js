@@ -1,4 +1,5 @@
 // Lexikon, Regal-Stoffe, Tipp
+import { extraStoffe, renderBadges } from '../game/economy.js';
 import { $, fmt, ink } from '../util.js';
 import { EL } from '../data/elements.js';
 import { DN, RX } from '../data/reactions.js';
@@ -61,7 +62,8 @@ export function renderLex() {
       ? `<button class="lx" data-r="${i}"><div class="f" style="font-size:17px">${x.n}</div><div class="nm">${x.i.map(fmtP).join(' + ')}</div></button>`
       : `<div class="lx locked"><div class="f">?</div><div class="nm">${x.i.length} ${x.i.length === 1 ? 'Zutat' : 'Zutaten'}${x.q.length ? ' · ' + x.q.map((k) => DN[k]).join(' + ') : ''}${x.i.every(have) ? ' · verfügbar' : ''}</div></div>`,
   ).join('');
-  const st = [...R, ...RG].filter((r) => state.found.has(r.f));
+  const extra = extraStoffe(),
+    st = [...R, ...RG].filter((r) => state.found.has(r.f) || extra.includes(r.f));
   $('stoffe').innerHTML = st.length
     ? st
         .map(
@@ -70,4 +72,5 @@ export function renderLex() {
         )
         .join('')
     : '<div class="empty">Noch leer. Sobald du Verbindungen entdeckst, landen sie hier.</div>';
+  renderBadges();
 }

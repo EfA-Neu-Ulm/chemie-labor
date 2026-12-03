@@ -302,6 +302,64 @@ function burg() {
   );
 }
 
+// ---------- Aufbau-Modus: Rund ums Labor (Fundorte, siehe data/economy.js) ----------
+function umland() {
+  const OLs = `stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"`;
+  const fir = (x, y, k, c = '#3f9a4a') =>
+    `<path d="M${x} ${y - 40 * k} L${x + 14 * k} ${y - 12 * k} H${x + 7 * k} L${x + 17 * k} ${y} H${x - 17 * k} L${x - 7 * k} ${y - 12 * k} H${x - 14 * k} Z" fill="${c}" ${OLs}/><path d="M${x} ${y} v${5 * k}" stroke="#6b4423" stroke-width="${3.5 * k}"/>`;
+  const plant = (id, x) =>
+    `<g class="plant p-${id}"><rect x="${x - 9}" y="222" width="18" height="14" fill="#e3a6ff" ${OLs}/><path d="M${x - 12} 222 L${x} 212 L${x + 12} 222 Z" fill="#b07ad9" ${OLs}/>` +
+    `<circle cx="${x + 5}" cy="215" r="4" fill="#9aa0d4" stroke="${OL}" stroke-width="1.4"/><rect x="${x - 3}" y="228" width="6" height="8" fill="#ffd84d" stroke="${OL}" stroke-width="1.2"/></g>`;
+  return (
+    sky('skyCanyon') +
+    STARS +
+    `<circle cx="180" cy="-40" r="20" fill="#ffd27a" stroke="${OL}" stroke-width="2.5"/>` +
+    cloud(30, -60, 1) +
+    cloud(250, -40, 1.1) +
+    birds() +
+    // Landschaft nach oben gesetzt; hohe Berge im Hintergrund, Schilder und Wiese im Vordergrund
+    `<g transform="translate(0 -104)">` +
+    `<path d="M-400 200 L-80 90 L20 150 L120 70 L230 150 L300 96 L420 170 L760 120 V260 H-400 Z" fill="#5a4a8a" ${OLs}/>` +
+    `<path d="M120 70 L106 86 L118 84 L128 92 L132 80 Z M300 96 L290 108 L300 106 L310 112 Z" fill="#f4f1ff"/>` +
+    // ferne Hügel und Vulkan
+    `<path d="M-400 200 Q-200 140 0 190 T300 180 L760 200 V260 H-400 Z" fill="#6a5a9a" ${OLs}/>` +
+    `<path d="M312 206 L336 150 H352 L376 206 Z" fill="#7a4a3a" ${OLs}/><path d="M336 150 H352 L346 158 L340 156 Z" fill="#ff7a45"/>` +
+    `<g class="msmoke">${[0, 1, 2].map((i) => `<circle cx="344" cy="146" r="${6 + i * 2}" fill="#8a8490" stroke="${OL}" stroke-width="1.2"/>`).join('')}</g>` +
+    // Meer rechts
+    `<path d="M270 206 Q290 200 320 206 L760 206 V250 H262 Z" fill="#3a7fd0" ${OLs}/>` +
+    `<path class="waves" d="M276 220 q6 -3 12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 M286 234 q6 -3 12 0 t12 0 t12 0 t12 0 t12 0 t12 0" fill="none" stroke="#bfe0ff" stroke-width="1.4"/>` +
+    // Wiese mit Wind, Wald, Steinbruch, Mine
+    `<path d="M-400 236 Q100 222 270 236 L760 236 V420 H-400 Z" fill="#6fbf5a" ${OLs}/>` +
+    `<path class="wind" d="M24 196 q10 -8 20 0 t20 0 M30 210 q8 -6 16 0 t16 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>` +
+    [[30, 232], [44, 238], [56, 230]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#ff6b9a" stroke="${OL}" stroke-width="1"/>`).join('') +
+    fir(80, 234, 0.9) + fir(100, 228, 1.1) + fir(118, 236, 0.8) +
+    `<path d="M124 236 L130 182 L150 176 L168 186 L172 236 Z" fill="#d8d2c4" ${OLs}/><path d="M132 200 h36 M134 218 h36" stroke="#b8b0a0" stroke-width="2"/>` +
+    `<path d="M170 236 L186 168 L210 158 L230 236 Z" fill="#8a6a4a" ${OLs}/><path d="M190 236 V214 Q198 204 206 214 V236 Z" fill="#17142e" ${OLs}/>` +
+    `<path d="M184 236 h28" stroke="#5a4a3a" stroke-width="3"/><rect x="206" y="226" width="12" height="8" rx="2" fill="#7a6a5a" stroke="${OL}" stroke-width="1.4"/>` +
+    // Fluss mit Sandbank
+    `<path d="M232 120 Q246 160 236 196 Q228 220 250 236 L266 236 Q244 220 252 196 Q262 160 248 120 Z" fill="#4fb6ff" ${OLs}/>` +
+    `<ellipse cx="262" cy="240" rx="12" ry="4" fill="#f2d79a" stroke="${OL}" stroke-width="1.4"/>` +
+    // Labor-Häuschen links
+    `<path d="M-60 260 V200 L-24 176 L12 200 V260 Z" fill="#4b4f93" ${OLs}/><rect x="-14" y="226" width="16" height="34" fill="#2b2d5c" ${OLs}/>` +
+    `<path d="M-40 206 h8 v6 l8 14 h-24 l8 -14 Z" fill="#8cff5a" stroke="${OL}" stroke-width="1.6"/>` +
+    // Weg, auf dem der Professor läuft
+    `<path d="M-400 262 Q180 252 760 266 L760 290 Q180 278 -400 290 Z" fill="#c9a77a" ${OLs}/>` +
+    plant('luft', 40) + plant('wald', 92) + plant('steinbruch', 144) + plant('mine', 196) + plant('fluss', 252) + plant('meer', 298) + plant('vulkan', 342) +
+    `<path d="M-400 290 H760 V600 H-400 Z" fill="#6fbf5a"/>` +
+    // Vordergrund: Zaun, Schilder mit den Namen der Fundorte, Steine und Blumen
+    `<path d="M-400 318 H760 M-400 330 H760" stroke="#8a5a2a" stroke-width="3"/>` +
+    Array.from({ length: 20 }, (_, i) => `<path d="M${-10 + i * 20} 310 V338" stroke="#8a5a2a" stroke-width="4" stroke-linecap="round"/>`).join('') +
+    [[40, 'Wiese'], [92, 'Wald'], [144, 'Steinbruch'], [196, 'Mine'], [248, 'Fluss'], [298, 'Meer'], [342, 'Vulkan']]
+      .map(([x, t]) => `<g><path d="M${x} 296 V312" stroke="${OL}" stroke-width="2"/><rect x="${x - 23}" y="${284}" width="46" height="13" rx="2" fill="#f2e0b8" stroke="${OL}" stroke-width="1.8"/><text x="${x}" y="${293.5}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="7.5" fill="${OL}">${t}</text></g>`)
+      .join('') +
+    [[20, 356, '#ff6b9a'], [74, 350, '#ffd84d'], [130, 362, '#5aa8ff'], [210, 354, '#ff6b9a'], [270, 360, '#ffd84d'], [330, 352, '#e3a6ff']]
+      .map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="3.4" fill="${c}" stroke="${OL}" stroke-width="1"/><path d="M${x} ${y + 3} v8" stroke="#3f8a3a" stroke-width="1.6"/>`)
+      .join('') +
+    `<ellipse cx="170" cy="372" rx="16" ry="8" fill="#9a94a8" ${OLs}/><ellipse cx="300" cy="380" rx="11" ry="6" fill="#8a8498" ${OLs}/>` +
+    `<g id="gains"></g></g>`
+  );
+}
+
 // Professor: Füße bei (x | y), Größe s; ship: wo Dr. Qualms Zeppelin schwebt (null = er ist selbst in der Szene)
 export const SITES = {
   schlucht: { html: schlucht, prof: (() => { const [x, y] = cvPt(92, 251); return { x, y, s: 0.42 * CV.s }; })(), ship: [236, -52] },
@@ -309,4 +367,5 @@ export const SITES = {
   wald: { html: wald, prof: { x: 62, y: 262, s: 0.5 }, ship: [250, -6] },
   kueste: { html: kueste, prof: { x: 62, y: 268, s: 0.5 }, ship: [236, -40] },
   burg: { html: burg, prof: { x: 64, y: 268, s: 0.5 }, ship: null },
+  umland: { html: umland, prof: { x: 16, y: 180, s: 0.4 }, ship: null },
 };

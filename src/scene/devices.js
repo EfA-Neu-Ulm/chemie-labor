@@ -4,6 +4,7 @@ import { state } from '../state.js';
 import { syncLoops } from '../audio/sound.js';
 import { draw, kick } from '../loop.js';
 import { blob, g, shape } from './fx.js';
+import { surf } from './beaker.js';
 
 export const DEV = {
   c: {
@@ -19,9 +20,14 @@ export const DEV = {
   u: {
     on: false,
   },
+  e: {
+    on: false,
+  },
 };
+/** alle Geräte: Brenner, Kältebad, Katalysator, Druckkessel, UV-Lampe, Elektrolyse */
+export const DEVICES = ['h', 'c', 'k', 'p', 'u', 'e'];
 export const act = (k) => (k === 'h' ? state.burner : DEV[k].on);
-export const anyOn = () => state.burner || DEV.c.on || DEV.k.on || DEV.p.on || DEV.u.on || DEV.p.v > 0.01;
+export const anyOn = () => state.burner || DEV.c.on || DEV.k.on || DEV.p.on || DEV.u.on || DEV.e.on || DEV.p.v > 0.01;
 export function drawBurner() {
   if (!state.burner) return;
   const f = 1 + 0.08 * Math.sin(state.bT * 23) + 0.05 * Math.sin(state.bT * 37 + 1);
@@ -161,6 +167,46 @@ export function drawDevFront() {
         x = side ? 176 + rnd(i + 800) * 3 : 62 + rnd(i + 800) * 3,
         y = 36 + rnd(i + 900) * 104;
       g.fillRect(x - 1, y, 2, 2);
+    }
+  }
+  if (DEV.e.on) {
+    // Zwei Elektroden im Glas, Kabel zur Batterie, Gasbläschen an beiden Polen
+    g.strokeStyle = '#15132e';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(98, 20);
+    g.bezierCurveTo(98, -10, 40, -6, 28, 8);
+    g.moveTo(142, 20);
+    g.bezierCurveTo(142, -16, 60, -18, 34, 8);
+    g.stroke();
+    g.fillStyle = '#3a3f4a';
+    g.fillRect(14, 6, 34, 18);
+    g.fillStyle = '#ffd84d';
+    g.fillRect(20, 2, 6, 4);
+    g.fillStyle = '#8cff5a';
+    g.fillRect(36, 2, 6, 4);
+    g.fillStyle = '#fff';
+    g.font = '600 11px Fredoka, sans-serif';
+    g.fillText('−  +', 20, 19);
+    for (const [x, c] of [
+      [98, '#5a5f6a'],
+      [142, '#b87333'],
+    ]) {
+      g.fillStyle = '#15132e';
+      g.fillRect(x - 4, 18, 8, 150);
+      g.fillStyle = c;
+      g.fillRect(x - 2.5, 19, 5, 148);
+    }
+    g.fillStyle = 'rgba(255,255,255,.8)';
+    for (let i = 0; i < 12; i++) {
+      const side = i % 2,
+        x = (side ? 142 : 98) + Math.sin(state.bT * 3 + i) * 5,
+        y = 170 - ((state.bT * (side ? 26 : 40) + i * 17) % 120);
+      if (y > surf()) {
+        g.beginPath();
+        g.arc(x, y, side ? 1.6 : 2.2, 0, 6.283);
+        g.fill();
+      }
     }
   }
   if (DEV.p.on || DEV.p.v > 0.01) {

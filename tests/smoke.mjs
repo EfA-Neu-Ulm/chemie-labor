@@ -155,6 +155,26 @@ await page.click('#xphome');
 await page.waitForFunction(() => document.getElementById('beaker').dataset.scene === 'lab', null, { timeout: 8000 });
 const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('chemlab-story')).done.schlucht === true);
 check('Welt: zurück im Labor, Fortschritt gespeichert', saved);
+// ---------- Aufbau-Modus: Lager, Sammeln, Rückgabe ----------
+await page.evaluate(() => localStorage.removeItem('chemlab-eco'));
+await page.reload();
+await wait(400);
+await page.click('#mode');
+await page.click('#sheetx').catch(() => {});
+const eco = () => page.evaluate(() => JSON.parse(localStorage.getItem('chemlab-eco')).inv);
+await tab('els');
+check('Aufbau: Kacheln zeigen den Vorrat', (await page.locator('#els .tile[data-s="H"] .cnt').textContent()) === '6');
+await pick('H');
+check('Aufbau: Antippen nimmt aus dem Lager', (await eco()).H === 5);
+await fetched(page);
+await page.click('#clear2');
+check('Aufbau: Leeren ohne Reaktion gibt zurück', (await eco()).H === 6);
+await tab('lager');
+await page.click('[data-gather="wald"]');
+await page.waitForFunction(() => document.getElementById('beaker').dataset.scene === 'lab' && !window.__lab.fetching(), null, { timeout: 15000 });
+check('Aufbau: Professor sammelt im Wald Kohle', (await eco()).C >= 7, JSON.stringify(await eco()));
+await page.click('#mode'); // zurück in den Forscher-Modus
+await page.click('#sheetx').catch(() => {});
 check('Keine Laufzeitfehler', errors.length === 0, errors.join(' | '));
 
 // ---------- Handy hochkant: App-Layout ----------

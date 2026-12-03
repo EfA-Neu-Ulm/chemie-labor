@@ -405,7 +405,11 @@ export function sndDev(k, on) {
           vol: 0.25,
           att: 0.01,
         });
-  else if (k === 'u' && on) {
+  else if (k === 'e' && on) {
+    // Strom: kurzes Summen und Knistern
+    tone(110, 0.35, { type: 'sawtooth', vol: 0.04 });
+    noise(0.2, { type: 'highpass', f: 3000, vol: 0.06, at: 0.05 });
+  } else if (k === 'u' && on) {
     tone(120, 0.06, {
       type: 'square',
       vol: 0.08,

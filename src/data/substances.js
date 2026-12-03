@@ -465,3 +465,13 @@ export const nm = (t) => (isEl(t) ? EL.find((x) => x[1] === t)[2] : RF[t] ? RF[t
 export const fmtP = (t) => (/^[A-Z][a-z]?[\d(A-Z]/.test(t) || isEl(t) || RF[t] ? fmt(t) : t);
 // Gemische aus fertigen Stoffen
 // Aggregatzustand, Löslichkeit und Gefahren stehen jetzt in data/thermo.js (props()).
+
+/** Produkt eines Rezepts als sammelbare Formel: „KOH (Kalilauge)“ → KOH, „Natriumacetat“ → CH3COONa, „CO2 (fest)“ → CO2 */
+let BYNAME;
+export function toF(p) {
+  if (RF[p]) return p;
+  const head = p.split(/[ -]/)[0];
+  if (RF[head]) return head;
+  BYNAME ??= Object.fromEntries(Object.values(RF).map((r) => [r.n, r.f]));
+  return BYNAME[p] || null;
+}

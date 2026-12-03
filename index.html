@@ -19,7 +19,7 @@
 <div class="wrap">
 <header>
   <h1>Chemie-Labor</h1>
-  <div class="hr" id="hdrbar"><button class="snd" id="snd" aria-pressed="true">Ton an</button><div class="prog"><b id="cnt">0</b>/<span id="tot">0</span> Verbindungen · <b id="rcnt">0</b>/<span id="rtot">0</span> Reaktionen · <b id="gcnt">0</b> aus Regeln</div></div>
+  <div class="hr" id="hdrbar"><button class="snd" id="snd" aria-pressed="true">Ton an</button><button class="snd" id="mode" aria-pressed="false" title="Forscher: alles unbegrenzt · Aufbau: Stoffe sammeln, Anlagen bauen, tauschen">🔬 Forscher</button><div class="prog"><b id="cnt">0</b>/<span id="tot">0</span> Verbindungen · <b id="rcnt">0</b>/<span id="rtot">0</span> Reaktionen · <b id="gcnt">0</b> aus Regeln</div></div>
 </header>
 
 <div class="top">
@@ -155,6 +155,7 @@
       <button class="dev" data-d="k" aria-pressed="false">Katalysator</button>
       <button class="dev" data-d="p" aria-pressed="false">Druckkessel</button>
       <button class="dev" data-d="u" aria-pressed="false">UV-Lampe</button>
+      <button class="dev" data-d="e" aria-pressed="false">Elektrolyse</button>
     </div>
     <div class="mission" id="mis"></div>
   </section>
@@ -163,7 +164,7 @@
 </div>
 
 <nav class="tabs" id="tabs" aria-label="Bereiche">
-  <button data-p="els">Elemente</button><button data-p="welt">Welt</button><button data-p="stoffe">Stoffe</button><button data-p="geraete">Geräte</button><button data-p="auftr">Aufträge</button><button data-p="lexi">Lexikon</button>
+  <button data-p="els">Elemente</button><button data-p="lager">Lager</button><button data-p="welt">Welt</button><button data-p="stoffe">Stoffe</button><button data-p="geraete">Geräte</button><button data-p="auftr">Aufträge</button><button data-p="lexi">Lexikon</button>
 </nav>
 <div id="panes">
 <div class="pane" id="p-els">
@@ -180,6 +181,7 @@
 
 </div>
 <div class="pane" id="p-geraete"><h2 class="sec">Geräte und Werkzeuge</h2></div>
+<div class="pane" id="p-lager"></div>
 <div class="pane" id="p-auftr">
 <h2 class="sec" id="auftraege">Aufträge</h2>
 <p class="muted" style="margin:-4px 0 12px">Tippe auf einen Auftrag, um ihn zu starten. Je weniger Versuche, desto mehr Sterne. Erledigte Aufträge kannst du für mehr Sterne wiederholen.</p>

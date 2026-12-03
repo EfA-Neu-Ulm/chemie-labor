@@ -153,6 +153,17 @@ Höhere `pri` gewinnt, wenn zwei Gesten denselben Arm wollen. `at: [[zeit, fn]]`
 
 **Neuer Effekt** – im Canvas-Teil `scene/fx.js`: Partikel in `step()` erzeugen, in `drawFx()` zeichnen.
 
+## Aufbau-Modus (Knopf „🔬 Forscher / 🏗 Aufbau“, Reiter „Lager“)
+
+Im **Forscher-Modus** (Standard) ist alles unbegrenzt. Im **Aufbau-Modus** sind Stoffe knapp: Die Zahl auf jeder Kachel
+ist der Vorrat (`game/economy.js`, gespeichert in `chemlab-eco`). Rohstoffe sammelt der Professor selbst rund ums Labor
+(Szene `umland` in `scene/sites.js`, Fundorte in `data/economy.js`), Anlagen liefern laufend (auch bis zu 1 h, während das
+Spiel zu ist), ein Händler tauscht alle 3 Minuten andere Angebote. Elemente gewinnt man im Labor aus Rohstoffen –
+Hochofen, neues Gerät **Elektrolyse** (Wasser, Kochsalz, Bauxit, CaCl₂, KCl).
+Abrechnung: Antippen nimmt ein Stück aus dem Lager; reagiert etwas, kommen Produkte und Reste nach der Reaktionsgleichung
+ins Lager (`chem/portion.js` – es entstehen nie Atome aus dem Nichts, geprüft in `tests/unit/portion.test.js`);
+Leeren ohne Reaktion gibt alles zurück.
+
 ## Weltrettung (Reiter „Welt“)
 
 Der Professor rettet die Welt Kapitel für Kapitel (`data/story.js`, Ablauf in `game/story.js`):

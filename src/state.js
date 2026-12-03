@@ -38,6 +38,7 @@ export const state = {
   D: [],
   G: [],
   reacted: false,
+  ecoDone: false, // Aufbau-Modus: Glas schon abgerechnet (Leeren gibt dann nichts zurück)
   lastRx: null,
   hintOpen: false,
   armed: false,

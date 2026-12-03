@@ -132,7 +132,7 @@ describe('Spieldaten sind stimmig', () => {
   it('Reaktionen nutzen nur bekannte Zutaten und gültige Geräte', () => {
     for (const x of RX) {
       for (const t of x.i) expect(isSubstance(t), `${x.n}: Zutat ${t}`).toBeTruthy();
-      for (const q of x.q) expect('hckpu'.includes(q), `${x.n}: Gerät ${q}`).toBe(true);
+      for (const q of x.q) expect('hckpue'.includes(q), `${x.n}: Gerät ${q}`).toBe(true);
     }
   });
   it('jeder Auftrag ist erreichbar', () => {

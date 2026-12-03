@@ -7,6 +7,7 @@ import { save, state, total } from '../state.js';
 import { BUS } from '../core/bus.js';
 import { analyze, autoFx, formationEnergy, leftText, mixtureInfo } from './logic.js';
 import { mev } from '../game/missions.js';
+import { credit } from '../game/economy.js';
 import { effect } from '../game/reactions.js';
 import { bondThen } from '../scene/beaker.js';
 import { boardWrite } from '../scene/board.js';
@@ -52,7 +53,9 @@ export function reactPartial() {
   const shelfF = known(main) ? main.c.f : (A.prod.find(known) || { c: {} }).c.f;
   if (shelfF && newF.includes(shelfF) && !RM) SHH.add(shelfF);
   save();
-  const mh = mev(A.prod.filter(known).map((q) => 'c:' + q.c.f));
+  const mh =
+    mev(A.prod.filter(known).map((q) => 'c:' + q.c.f)) +
+    credit([...A.prod.map((q) => [q.c.f, q.k]), ...Object.entries(A.left)]);
   const out = A.prod
     .map((q) => eqTerm(q.k, q.c.f))
     .concat(Object.keys(A.left).map((e) => eqTerm(A.left[e], e)))

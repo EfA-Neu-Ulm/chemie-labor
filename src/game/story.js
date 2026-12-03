@@ -6,7 +6,7 @@ import { STORY } from '../data/story.js';
 import { BUS } from '../core/bus.js';
 import { fanfare, noise, tone } from '../audio/sound.js';
 import { resetBeaker } from '../scene/beaker.js';
-import { act, setDev } from '../scene/devices.js';
+import { DEVICES, act, setDev } from '../scene/devices.js';
 import { inLab, resetSite, setScene, showPart } from '../scene/expedition.js';
 import { stroll } from '../prof/fetch.js';
 import { play } from '../prof/gestures.js';
@@ -184,7 +184,7 @@ export function depart() {
   const c = chapter();
   if (!ready(c) || !inLab()) return;
   resetBeaker();
-  ['h', 'c', 'k', 'p', 'u'].forEach((k) => act(k) && setDev(k, false));
+  DEVICES.forEach((k) => act(k) && setDev(k, false));
   Object.assign(XS, { id: c.id, step: 0, busy: false, built: false });
   resetSite(c.id);
   setScene('trip');

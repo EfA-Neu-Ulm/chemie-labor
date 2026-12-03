@@ -102,6 +102,7 @@ function canvasIdle() {
     !DEV.c.on &&
     !DEV.k.on &&
     !DEV.u.on &&
+    !DEV.e.on &&
     DEV.p.v < 0.01 &&
     !state.AB.length &&
     !state.D.length &&

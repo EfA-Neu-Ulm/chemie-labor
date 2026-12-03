@@ -2,7 +2,7 @@
 import { $, RM, ink, list, uni } from '../util.js';
 import { isEl } from '../data/elements.js';
 import { CND, DN, RX } from '../data/reactions.js';
-import { RF, fmtP } from '../data/substances.js';
+import { RF, fmtP, toF } from '../data/substances.js';
 import { save, state, total } from '../state.js';
 import { BUS } from '../core/bus.js';
 import { reactMixture, reactPartial } from '../chem/engine.js';
@@ -12,7 +12,8 @@ import { mev, tryMis } from './missions.js';
 import { fetchBusy, wantReact } from '../prof/fetch.js';
 import { PRF, ptm } from '../prof/professor.js';
 import { bondThen, bubbles } from '../scene/beaker.js';
-import { act } from '../scene/devices.js';
+import { DEVICES, act } from '../scene/devices.js';
+import { credit, creditRecipe, creditRule } from './economy.js';
 import { startFx } from '../scene/fx.js';
 import { SHH } from '../scene/shelf.js';
 import { energyHtml, later, ruleHtml, say, show } from '../ui/cards.js';
@@ -60,7 +61,7 @@ export function effect(r) {
 }
 // Fingerabdruck von Becherglas-Inhalt und Geräten: Dieselbe Mischung unter denselben Bedingungen
 // wird nur einmal ausgewertet – ein Doppeltipp auf „Reagieren“ zählt sonst als weiterer Versuch.
-const rxSig = () => state.order.join(',') + '|' + ['h', 'c', 'k', 'p', 'u'].filter(act).join('');
+const rxSig = () => state.order.join(',') + '|' + DEVICES.filter(act).join('');
 export function react() {
   if (fetchBusy()) return wantReact(); // erst alles ins Glas, dann reagieren
   if (total() && state.lastRx === rxSig()) return;
@@ -86,7 +87,7 @@ export function reactCore() {
     state.found.add(r.f);
     if (isNew && !RM) SHH.add(r.f);
     save();
-    const mh = mev(['c:' + r.f]);
+    const mh = mev(['c:' + r.f]) + credit([[r.f, k]]);
     say('<h2>Atome finden sich …</h2><p class="muted">Beobachte das Becherglas.</p>');
     const eq =
       Object.keys(r.c2)
@@ -135,7 +136,9 @@ export function reactRx() {
     const bonus = [...new Set(r.p.map(toF).filter((p) => p && !state.found.has(p)))];
     bonus.forEach((p) => state.found.add(p));
     save();
-    const mh = mev(['r:' + r.n, ...r.p.map(toF).filter(Boolean).map((p) => 'c:' + p)]);
+    const mh =
+      mev(['r:' + r.n, ...r.p.map(toF).filter(Boolean).map((p) => 'c:' + p)]) +
+      creditRecipe(r.i, r.p.map((p) => toF(p) || p));
     say('<h2>Stoffe treffen sich …</h2><p class="muted">Beobachte das Becherglas.</p>');
     const pf = r.p.map(toF).find(Boolean);
     if (pf && bonus.includes(pf) && !RM) SHH.add(pf);
@@ -183,7 +186,7 @@ export function reactRule(rr) {
   const bonus = rr.prods.map((p) => p.f).filter((f) => RF[f] && !state.found.has(f));
   bonus.forEach((f) => state.found.add(f));
   save();
-  const mh = mev(['g:' + rr.rule, ...rr.prods.map((p) => 'c:' + p.f)]);
+  const mh = mev(['g:' + rr.rule, ...rr.prods.map((p) => 'c:' + p.f)]) + creditRule(rr);
   const pf = bonus.includes(rr.main.f) ? rr.main.f : bonus[0] || (RF[rr.main.f] ? rr.main.f : undefined);
   if (pf && bonus.includes(pf) && !RM) SHH.add(pf);
   const en = {
@@ -215,11 +218,5 @@ export function reactRule(rr) {
   renderLex();
 }
 
-/** Produkt eines Rezepts als sammelbare Formel: „KOH (Kalilauge)“ → KOH, „Natriumacetat“ → CH3COONa */
-const BYNAME = Object.fromEntries(Object.values(RF).map((r) => [r.n, r.f]));
-export function toF(p) {
-  if (RF[p]) return p;
-  const head = p.split(/[ -]/)[0];
-  if (RF[head]) return head;
-  return BYNAME[p] || null;
-}
+// Produkt eines Rezepts als Formel (KOH (Kalilauge) → KOH) – steht jetzt bei den Stoffdaten
+export { toF } from '../data/substances.js';

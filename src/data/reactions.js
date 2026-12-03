@@ -494,6 +494,55 @@ export const RX = [
     x: 'glow',
     d: 'Streng genommen keine Reaktion, sondern Lösen. Aber im Labor sagt niemand Nein zu Kaffee.',
   },
+  // ---------- Elektrolyse: Strom zerlegt Verbindungen in ihre Elemente ----------
+  {
+    n: 'Wasser-Elektrolyse',
+    q: ['e'],
+    i: ['H2O'],
+    p: ['H2', 'O2'],
+    c: '#dff4ff',
+    x: 'bubble',
+    d: 'Strom zerlegt Wasser: Am Minuspol perlt Wasserstoff, am Pluspol Sauerstoff – doppelt so viel Wasserstoff wie Sauerstoff.',
+  },
+  {
+    n: 'Kochsalz-Elektrolyse',
+    q: ['e', 'h'],
+    i: ['NaCl'],
+    p: ['Na', 'Cl2'],
+    c: '#f4f0d0',
+    x: 'smoke',
+    sc: '#d6f27a',
+    d: 'Geschmolzenes Kochsalz leitet Strom: Am Minuspol scheidet sich glänzendes Natrium ab, am Pluspol steigt gelbgrünes Chlorgas auf. So wird Natrium in der Industrie gewonnen.',
+  },
+  {
+    n: 'Aluminium-Elektrolyse',
+    q: ['e', 'h'],
+    i: ['Al2O3'],
+    p: ['Al', 'O2'],
+    c: '#e6e6ec',
+    x: 'glow',
+    d: 'Aus geschmolzenem Bauxit-Erz (Aluminiumoxid) holt Strom das Aluminium heraus. Das braucht so viel Energie, dass Aluminiumhütten oft neben Kraftwerken stehen – Recycling spart rund 95 %.',
+  },
+  {
+    n: 'Calcium-Elektrolyse',
+    q: ['e', 'h'],
+    i: ['CaCl2'],
+    p: ['Ca', 'Cl2'],
+    c: '#f4f4f4',
+    x: 'smoke',
+    sc: '#d6f27a',
+    d: 'Geschmolzenes Calciumchlorid wird mit Strom in Calcium und Chlor zerlegt – so wird metallisches Calcium hergestellt.',
+  },
+  {
+    n: 'Kalium-Elektrolyse',
+    q: ['e', 'h'],
+    i: ['KCl'],
+    p: ['K', 'Cl2'],
+    c: '#f4f4f4',
+    x: 'smoke',
+    sc: '#d6f27a',
+    d: 'Auch Kalium steckt fest im Salz (Kaliumchlorid). Erst Strom trennt das unedle Metall vom Chlor.',
+  },
 ];
 export const OVX = {
   'Natron-Vulkan': {
@@ -574,6 +623,7 @@ export const DN = {
   k: 'Katalysator',
   p: 'Druckkessel',
   u: 'UV-Lampe',
+  e: 'Elektrolyse',
 };
 export const CND = {
   h: 'Δ',
@@ -581,4 +631,5 @@ export const CND = {
   k: 'Kat.',
   u: 'hν',
   c: 'kalt',
+  e: 'Strom',
 };

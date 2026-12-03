@@ -16,6 +16,7 @@ export const BTN = {
   k: [296, '#d7dde3'],
   p: [310, '#ffd166'],
   u: [324, '#b79cff'],
+  e: [338, '#8cff5a'],
 };
 export function renderBtns() {
   $('btns').innerHTML = Object.entries(BTN)
