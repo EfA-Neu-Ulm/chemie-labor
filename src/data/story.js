@@ -39,6 +39,11 @@ export const STORY = [
         n: ['r:Thermit'],
       },
     ],
+    villain: {
+      intro: 'Hehehe! Mein Sturm-Generator hat eure Brücke weggepustet. Ohne Brücke kommt niemand mehr nach Felsheim!',
+      arrive: 'Eine neue Brücke? Aus Kalk und Rost? Lächerlich, Professor!',
+      flee: 'Grrr! Das war nur Glück! Wir sehen uns in Neustadt …',
+    },
     arrive: 'Da ist die Schlucht – von der alten Brücke hängen nur noch ein paar Bretter. Die Leute im Dorf warten schon!',
     build: [
       { mat: 'Mörtel', part: 'pillars', snd: 'rumble', t: 'Pfeiler mauern' },
@@ -87,6 +92,11 @@ export const STORY = [
         n: ['r:Photosynthese'],
       },
     ],
+    villain: {
+      intro: 'Smog ist mein Lieblingswetter! Je dicker die Luft, desto schöner – findest du nicht?',
+      arrive: 'Hust, hust … herrlich, dieser Qualm! Den kriegst du nie wieder weg!',
+      flee: 'Saubere Luft? Bäh! Mein nächster Plan ist … sauer!',
+    },
     arrive: 'Puh, hier kann man kaum atmen! Autos, Fabrikschlot, Smog – packen wir es an.',
     build: [
       { mat: 'Katalysator', part: 'kat', snd: 'clank', t: 'Katalysatoren einbauen' },
@@ -132,6 +142,11 @@ export const STORY = [
         n: ['r:Haber-Bosch'],
       },
     ],
+    villain: {
+      intro: 'Mein Schwefel-Schlot lässt es sauer regnen. Bald steht in Tannengrund kein grüner Baum mehr!',
+      arrive: 'Pah! Gegen meinen sauren Regen hilft kein Regenschirm!',
+      flee: 'Grüne Tannen … widerlich! Zum Glück ist mein Tanker schon unterwegs …',
+    },
     arrive: 'Riechst du das? Der Regen hier ist sauer. Erst messen, dann handeln!',
     build: [
       { mat: 'Säure-Nachweis', part: 'ph', snd: 'clank', t: 'pH-Wert messen' },
@@ -177,6 +192,11 @@ export const STORY = [
         n: ['r:Peroxid-Zerfall'],
       },
     ],
+    villain: {
+      intro: 'Ups, da ist mir wohl ein ganzer Tanker Öl ausgelaufen. Hehehe! Viel Spaß beim Putzen!',
+      arrive: 'Öl und Wasser mischen sich nicht – das kriegst du nie raus!',
+      flee: 'GENUG! In meiner Qualmburg baue ich die größte Rauchmaschine der Welt. Dann ist alles grau!',
+    },
     arrive: 'Oh nein, so viel Öl! Zuerst muss der größte Teil weg, dann holen wir den Rest.',
     build: [
       { mat: 'Feuer', part: 'burn', snd: 'crackle', t: 'Ölfilm abfackeln' },
@@ -188,5 +208,56 @@ export const STORY = [
     chem:
       'Öl besteht aus Kohlenwasserstoffen und brennt wie Erdgas zu CO₂ und Wasser. Kohle hat eine riesige innere Oberfläche, an der ' +
       'Öl hängen bleibt. Und manche Bakterien „fressen“ Öl – mit genug Sauerstoff zerlegen sie es zu CO₂ und Wasser.',
+  },
+  {
+    id: 'burg',
+    t: 'Finale: Die Qualmburg',
+    place: 'Qualmburg',
+    intro:
+      'Jetzt reicht es! Dr. Qualm hat sich auf seiner Insel eine Burg mit einer riesigen Rauchmaschine gebaut. Wenn sie anläuft, ' +
+      'liegt bald die ganze Welt im Qualm. Der Professor braucht drei Überraschungen für das Tor, den Schlot und das Getriebe.',
+    villain: {
+      intro: 'Willkommen in meiner Qualmburg! Morgen früh läuft die Riesen-Qualmmaschine an – und dann ist die Welt GRAU!',
+      arrive: 'Du kommst nicht mal durch mein Tor, Professor! Hahaha!',
+      done: 'Uff … Schaum im Schlot und Eis im Getriebe … Na gut, du hast gewonnen. Bringst du mir bei, wie man Chemie für etwas Gutes nutzt?',
+    },
+    tasks: [
+      {
+        mat: 'Knallgas',
+        icon: '💥',
+        t: 'Ein Knall fürs Tor',
+        d: 'Lass Wasserstoff und Sauerstoff mit einem Knall reagieren.',
+        h: 'H₂ und O₂ ins Glas, dann den Brenner anzünden.',
+        n: ['r:Knallgasreaktion'],
+      },
+      {
+        mat: 'Schaum',
+        icon: '🫧',
+        t: 'Schaum für den Schlot',
+        d: 'Mach so viel Schaum, dass er jeden Schornstein verstopft.',
+        h: 'Wasserstoffperoxid (H₂O₂) mit dem Katalysator – den Brenner dabei ausschalten.',
+        n: ['r:Elefantenzahnpasta'],
+      },
+      {
+        mat: 'Trockeneis',
+        icon: '🧊',
+        t: 'Eis fürs Getriebe',
+        d: 'Mach aus Kohlenstoffdioxid eisiges Trockeneis.',
+        h: 'CO₂ ins Glas und das Kältebad einschalten.',
+        n: ['r:Trockeneis'],
+      },
+    ],
+    arrive: 'Da ist sie, die Qualmburg. Die Maschine stampft schon – schnell, bevor sie richtig loslegt!',
+    build: [
+      { mat: 'Knallgas', part: 'gate', snd: 'boom', t: 'Tor aufsprengen' },
+      { mat: 'Schaum', part: 'foam', snd: 'bubble', t: 'Schlot verstopfen' },
+      { mat: 'Trockeneis', part: 'ice', snd: 'whoosh', t: 'Maschine einfrieren' },
+    ],
+    finale: ['clean', 'surrender', 'cheer'],
+    done: 'Die Riesen-Qualmmaschine steht still, der Sturm zieht ab – und Dr. Qualm schwenkt die weiße Fahne. Die Welt ist gerettet!',
+    chem:
+      'Knallgas: Wasserstoff und Sauerstoff reagieren blitzschnell zu Wasser, die heißen Gase dehnen sich explosionsartig aus. ' +
+      'Elefantenzahnpasta: Ein Katalysator zerlegt Wasserstoffperoxid so schnell, dass der Sauerstoff riesige Mengen Schaum aufbläht. ' +
+      'Trockeneis ist festes CO₂ und mit −78 °C kalt genug, jedes Getriebe einzufrieren.',
   },
 ];

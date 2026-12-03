@@ -2,6 +2,7 @@
 // Jeder Ort liefert sein SVG (html), wo der Professor steht (prof: Füße x | y, Größe s)
 // und welche Teile die Bauschritte sichtbar machen (CSS-Klassen has-<teil> / anim-<teil> auf #site, siehe styles.css).
 import { van } from './expedition.js';
+import { qualmHead } from './villain.js';
 
 const OL = '#15132e';
 
@@ -41,6 +42,7 @@ export const SITE_DEFS =
   `<linearGradient id="skySmog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d5b52"/><stop offset=".6" stop-color="#9a906a"/><stop offset="1" stop-color="#c4b583"/></linearGradient>` +
   `<linearGradient id="skyRain" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d3b58"/><stop offset=".6" stop-color="#6d6784"/><stop offset="1" stop-color="#9b91a6"/></linearGradient>` +
   `<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a7fd0"/><stop offset="1" stop-color="#173f8a"/></linearGradient>` +
+  `<linearGradient id="skyStorm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17142e"/><stop offset=".6" stop-color="#3a2f5a"/><stop offset="1" stop-color="#5a4a6a"/></linearGradient>` +
   `<linearGradient id="seaDirty" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a6a7a"/><stop offset="1" stop-color="#22334a"/></linearGradient>`;
 
 // ---------- Kapitel 1: Die Schlucht von Felsheim ----------
@@ -246,10 +248,65 @@ function kueste() {
   );
 }
 
-// Professor: Füße bei (x | y), Größe s
+// ---------- Kapitel 5 (Finale): Die Qualmburg ----------
+function burg() {
+  const OLs = `stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"`;
+  const tower = (x, top, w) =>
+    `<rect x="${x}" y="${top}" width="${w}" height="${200 - top}" fill="#4a3a6a" ${OLs}/>` +
+    `<path d="M${x - 3} ${top} h${w + 6} v-8 h-6 v4 h-5 v-4 h-${w - 10} v4 h-5 v-4 h-6 Z" fill="#5a4a7a" ${OLs}/>` +
+    `<rect x="${x + w / 2 - 4}" y="${top + 20}" width="8" height="12" rx="4" fill="#8cff5a" stroke="${OL}" stroke-width="1.5"/>`;
+  const gear = (x, y, r) =>
+    `<g class="gear"><circle cx="${x}" cy="${y}" r="${r}" fill="#8a7aa8" stroke="${OL}" stroke-width="2"/>` +
+    `<path d="${[0, 1, 2, 3, 4, 5].map((i) => { const a = (i * Math.PI) / 3; return `M${(x + Math.cos(a) * r).toFixed(1)} ${(y + Math.sin(a) * r).toFixed(1)} L${(x + Math.cos(a) * (r + 4)).toFixed(1)} ${(y + Math.sin(a) * (r + 4)).toFixed(1)}`; }).join(' ')}" stroke="${OL}" stroke-width="4"/>` +
+    `<circle cx="${x}" cy="${y}" r="${r / 3}" fill="${OL}"/></g>`;
+  let waves = '';
+  for (let y = 214; y < 320; y += 22) waves += `<path d="M-400 ${y} ${Array.from({ length: 58 }, () => 'q10 -4 20 0').join(' ')}"/>`;
+  return (
+    sky('skyStorm') +
+    `<rect class="clean" x="-400" y="-400" width="1160" height="800" fill="url(#skyCanyon)"/>` +
+    `<circle class="sun" cx="60" cy="-50" r="22" fill="#ffd27a" stroke="${OL}" stroke-width="2.5"/>` +
+    `<g class="storm">${cloud(-40, -70, 3, 'st', '#3a3450')}${cloud(150, -88, 3.4, 'st', '#3a3450')}</g>` +
+    `<path class="bolt" d="M120 -60 l-12 30 h10 l-14 34 l26 -40 h-10 l10 -24 Z" fill="#fff6a0" stroke="${OL}" stroke-width="1.5"/>` +
+    // Meer
+    `<rect x="-400" y="200" width="1160" height="300" fill="#22305a" stroke="${OL}" stroke-width="2.5"/>` +
+    `<g class="waves" fill="none" stroke="#5a6aa8" stroke-width="1.5" opacity=".6">${waves}</g>` +
+    // Insel mit Burg
+    `<path d="M150 200 L170 150 L330 140 L370 190 L380 220 L140 222 Z" fill="#3a3045" ${OLs}/>` +
+    tower(168, 30, 30) +
+    tower(304, 10, 30) +
+    `<rect x="196" y="100" width="110" height="100" fill="#3f3260" ${OLs}/>` +
+    // Qualmmaschine in der Mitte: Kessel, Zahnräder, Riesenschlot
+    `<rect x="222" y="-40" width="56" height="150" rx="6" fill="#5a4a7a" ${OLs}/>` +
+    `<path d="M216 -40 h68 v-14 h-68 Z" fill="#2a2235" ${OLs}/>` +
+    `<path d="M222 0 h56 M222 40 h56" stroke="#8cff5a" stroke-width="3"/>` +
+    gear(236, 70, 10) +
+    gear(262, 84, 8) +
+    `<g class="msmoke">${[0, 1, 2, 3, 4].map((i) => `<circle cx="250" cy="-60" r="${16 + i * 4}" fill="#4a4450" stroke="${OL}" stroke-width="1.5"/>`).join('')}</g>` +
+    // Tor mit Fallgitter, Explosion und Trümmer
+    `<path d="M236 200 V178 Q250 164 264 178 V200 Z" fill="#17142e" ${OLs}/>` +
+    `<g class="gatebars"><path d="M240 176 V200 M246 170 V200 M252 168 V200 M258 170 V200 M262 176 V200 M238 184 H262 M238 194 H262" stroke="#9aa0d4" stroke-width="2.4"/></g>` +
+    `<path class="blast" d="M250 186 l8 -18 l2 16 l16 -8 l-10 14 l18 4 l-18 4 l10 14 l-16 -8 l-2 16 l-8 -18 l-8 18 l-2 -16 l-16 8 l10 -14 l-18 -4 l18 -4 l-10 -14 l16 8 l2 -16 Z" fill="#ffd84d" stroke="${OL}" stroke-width="1.5"/>` +
+    `<g class="rubble">${[[226, 214], [240, 218], [270, 216], [282, 212]].map(([x, y]) => `<rect x="${x}" y="${y}" width="7" height="5" rx="1" fill="#5a4a7a" stroke="${OL}" stroke-width="1"/>`).join('')}</g>` +
+    // Schaum quillt aus dem Schlot, dann friert alles ein
+    `<g class="foam">${[[250, -62, 16], [236, -54, 12], [264, -54, 13], [244, -78, 12], [258, -80, 11], [226, -36, 9], [276, -30, 10], [250, -94, 9]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff0fb" stroke="${OL}" stroke-width="1.6"/>`).join('')}</g>` +
+    `<g class="ice"><rect x="216" y="-56" width="68" height="168" rx="8" fill="#bfefff" fill-opacity=".55" stroke="#dff6ff" stroke-width="2"/>` +
+    `<path d="M220 112 l4 12 l4 -12 M236 112 l3 9 l3 -9 M252 112 l4 14 l4 -14 M268 112 l3 9 l3 -9" fill="#dff6ff" stroke="${OL}" stroke-width="1.2"/>` +
+    `<path d="M232 -20 l4 4 m0 -4 l-4 4 M264 30 l4 4 m0 -4 l-4 4" stroke="#fff" stroke-width="1.6"/></g>` +
+    // Dr. Qualm auf dem Turm – am Ende mit weißer Fahne
+    `<g transform="translate(319 4) scale(.5)"><path d="M-24 0 Q-24 -10 -10 -8 L0 -2 L10 -8 Q24 -10 24 0 Z" fill="#3b2453" stroke="${OL}" stroke-width="2.5"/>${qualmHead()}` +
+    `<g class="wflag"><path d="M26 -4 V-70" stroke="#8a5a2a" stroke-width="3"/><path class="wf" d="M26 -70 q14 -6 28 0 q-6 8 0 16 q-14 6 -28 0 Z" fill="#fff" stroke="${OL}" stroke-width="2"/></g></g>` +
+    // Ufer links mit Professor und Labormobil
+    `<path d="M-400 236 L40 236 Q90 232 120 248 L150 310 H-400 Z" fill="#5a5070" ${OLs}/>` +
+    `<path d="M-400 236 H40" stroke="#6fbf5a" stroke-width="4"/>` +
+    parked(-40, 262)
+  );
+}
+
+// Professor: Füße bei (x | y), Größe s; ship: wo Dr. Qualms Zeppelin schwebt (null = er ist selbst in der Szene)
 export const SITES = {
-  schlucht: { html: schlucht, prof: (() => { const [x, y] = cvPt(92, 251); return { x, y, s: 0.42 * CV.s }; })() },
-  stadt: { html: stadt, prof: { x: 58, y: 248, s: 0.5 } },
-  wald: { html: wald, prof: { x: 62, y: 262, s: 0.5 } },
-  kueste: { html: kueste, prof: { x: 62, y: 268, s: 0.5 } },
+  schlucht: { html: schlucht, prof: (() => { const [x, y] = cvPt(92, 251); return { x, y, s: 0.42 * CV.s }; })(), ship: [236, -52] },
+  stadt: { html: stadt, prof: { x: 58, y: 248, s: 0.5 }, ship: [226, -66] },
+  wald: { html: wald, prof: { x: 62, y: 262, s: 0.5 }, ship: [250, -6] },
+  kueste: { html: kueste, prof: { x: 62, y: 268, s: 0.5 }, ship: [236, -40] },
+  burg: { html: burg, prof: { x: 64, y: 268, s: 0.5 }, ship: null },
 };

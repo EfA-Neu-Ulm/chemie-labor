@@ -4,6 +4,7 @@
 // Bewegungen laufen als CSS-Animationen (bei „Bewegung reduzieren“ springen sie sofort ans Ende).
 import { $, RM } from '../util.js';
 import { SITES, SITE_DEFS } from './sites.js';
+import { qualmShip } from './villain.js';
 
 const OL = '#15132e';
 export const XP = { scene: 'lab', site: null };
@@ -94,7 +95,8 @@ export function setScene(s, rev, id) {
   XP.scene = s;
   if (id && id !== XP.site) {
     XP.site = id;
-    $('site').innerHTML = SITES[id].html();
+    const sh = SITES[id].ship; // Dr. Qualm beobachtet die Rettung aus seinem Zeppelin
+    $('site').innerHTML = SITES[id].html() + (sh ? `<g transform="translate(${sh[0]} ${sh[1]})">${qualmShip()}</g>` : '');
   }
   $('beaker').dataset.scene = s;
   $('lab').dataset.scene = s;

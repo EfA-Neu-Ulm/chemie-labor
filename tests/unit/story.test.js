@@ -10,16 +10,17 @@ import { SITES } from '../../src/scene/sites.js';
 const EXAMPLE = { 'g:base-acidoxide': ['SO2', 'NaOH'], 'g:acid-carbonate': ['CaCO3', 'H2SO4'] };
 const allOn = () => true;
 /** Welches Ziel löst diese Mischung im Spiel aus? (gleiche Reihenfolge wie reactRx: festes Rezept vor Regel) */
-function trigger(toks) {
-  const r = selectReaction(toks, allOn).r;
+function trigger(toks, isOn = allOn) {
+  const r = selectReaction(toks, isOn).r;
   if (r) return 'r:' + r.n;
-  const g = ruleReaction(toks, allOn);
+  const g = ruleReaction(toks, isOn);
   return g && !g.none && !g.need ? 'g:' + g.rule : null;
 }
 function reachable(k) {
   if (k.startsWith('r:')) {
     const x = RX.find((y) => y.n === k.slice(2));
-    return !!x && trigger(x.i) === k; // Rezept existiert und wird nicht von einem anderen überdeckt
+    // Rezept existiert und wird mit genau seinen Geräten nicht von einem anderen überdeckt
+    return !!x && trigger(x.i, (d) => x.q.includes(d)) === k;
   }
   if (k.startsWith('g:')) return !!EXAMPLE[k] && trigger(EXAMPLE[k]) === k;
   return false;

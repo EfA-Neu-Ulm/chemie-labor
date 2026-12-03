@@ -156,7 +156,10 @@ Höhere `pri` gewinnt, wenn zwei Gesten denselben Arm wollen. `at: [[zeit, fn]]`
 ## Weltrettung (Reiter „Welt“)
 
 Der Professor rettet die Welt Kapitel für Kapitel (`data/story.js`, Ablauf in `game/story.js`):
-1 Schlucht (Brücke bauen), 2 Smog über Neustadt, 3 Saurer Regen in Tannengrund, 4 Ölpest in der Möwenbucht.
+1 Schlucht (Brücke bauen), 2 Smog über Neustadt, 3 Saurer Regen in Tannengrund, 4 Ölpest in der Möwenbucht,
+5 Finale in der Qualmburg. Gegenspieler ist **Dr. Qualm** (`scene/villain.js`: Kopf, Porträt, Qualm-Zeppelin): Er meldet sich
+auf den Karten (`villain.intro/arrive/flee/done` in `data/story.js`), schwebt im Zeppelin über jedem Ort (`ship` in `SITES`)
+und flieht am Ende jedes Kapitels – im Finale gibt er auf.
 Im Labor die Aufgaben lösen (Ziele wie bei Aufträgen, z. B. `r:Hochofen`; ein Array heißt „eins davon genügt“) →
 „Losfahren“ → Fahrt mit dem Labormobil → vor Ort die Schritte antippen. Fahrt und Einsatzort liegen als eigene Szenen
 in derselben SVG (`scene/expedition.js`, umgeschaltet über `data-scene` = lab | trip | site); jeder Ort ist eine

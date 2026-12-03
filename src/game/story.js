@@ -12,6 +12,10 @@ import { stroll } from '../prof/fetch.js';
 import { play } from '../prof/gestures.js';
 import { face, profSay } from '../prof/professor.js';
 import { say } from '../ui/cards.js';
+import { qualmPortrait } from '../scene/villain.js';
+
+/** Dr. Qualm meldet sich zu Wort (Porträt + Sprechblase auf der Karte) */
+const qualmSays = (text) => (text ? `<div class="villain">${qualmPortrait()}<p><b>Dr. Qualm:</b> ${text}</p></div>` : '');
 
 const KEY = 'chemlab-story',
   TRIP = 3600; // Fahrzeit in ms
@@ -74,11 +78,12 @@ const PLACES = {
   stadt: [214, 44, 'Neustadt'],
   wald: [282, 70, 'Tannengrund'],
   kueste: [248, 126, 'Möwenbucht'],
+  burg: [296, 142, 'Qualmburg'],
 };
 function mapSVG() {
   const OL = '#15132e',
     cur = chapter();
-  const route = ['lab', 'schlucht', 'stadt', 'wald', 'kueste'].map((k) => PLACES[k].slice(0, 2).join(' ')).join(' L');
+  const route = ['lab', 'schlucht', 'stadt', 'wald', 'kueste', 'burg'].map((k) => PLACES[k].slice(0, 2).join(' ')).join(' L');
   const pin = (id) => {
     const [x, y, name] = PLACES[id],
       ch = STORY.find((c) => c.id === id),
@@ -101,6 +106,7 @@ function mapSVG() {
     `<rect width="320" height="170" rx="14" fill="#2f5fae"/>` +
     `<path d="M14 150 Q4 96 40 70 Q60 26 120 30 Q170 8 236 22 Q300 20 306 70 Q316 112 280 140 Q250 162 196 150 Q150 166 104 152 Q60 168 14 150 Z" fill="#7fbf5a" stroke="${OL}" stroke-width="2.5"/>` +
     `<path d="M108 74 l10 -16 l8 10 l6 -8 l10 14 Z" fill="#b5643e" stroke="${OL}" stroke-width="1.6"/>` + // Berge bei Felsheim
+    `<path d="M282 150 Q284 136 298 134 Q314 136 312 150 Z" fill="#5a4a7a" stroke="${OL}" stroke-width="1.6"/><path d="M290 136 v-8 h4 v8 M302 135 v-10 h4 v10" fill="#4a3a6a" stroke="${OL}" stroke-width="1.4"/>` + // Qualm-Insel
     `<path d="M270 56 l6 -12 l6 12 Z M282 60 l6 -12 l6 12 Z" fill="#2f7a3a" stroke="${OL}" stroke-width="1.4"/>` + // Wald
     `<path d="M204 40 v-12 h6 v12 M212 40 v-18 h7 v18 M221 40 v-9 h6 v9" fill="#8a8fb8" stroke="${OL}" stroke-width="1.4"/>` + // Stadt
     `<path d="M${route}" fill="none" stroke="${OL}" stroke-width="2" stroke-dasharray="4 4" opacity=".7"/>` +
@@ -149,6 +155,7 @@ const SND_FX = {
   clank: () => [1.5, 1.7].forEach((at) => tone(180, 0.3, { type: 'square', vol: 0.05, at: RM ? 0 : at })),
   crackle: () => noise(1.8, { type: 'highpass', f: 2600, vol: 0.06 }),
   whoosh: () => noise(1.2, { type: 'bandpass', f: 900, f2: 300, vol: 0.08 }),
+  boom: () => noise(0.9, { type: 'lowpass', f: 900, f2: 80, vol: 0.4 }),
   bubble: () => [0, 0.2, 0.45, 0.7, 1, 1.3].forEach((at) => tone(500 + at * 300, 0.08, { f2: 900, vol: 0.06, at })),
 };
 function honk() {
@@ -194,7 +201,7 @@ function arrive(c) {
   honk();
   renderXP();
   say(
-    `<h2>Ankunft in ${c.place}</h2><p>${c.arrive}</p>` +
+    `<h2>Ankunft in ${c.place}</h2><p>${c.arrive}</p>${qualmSays(c.villain?.arrive)}` +
       `<p class="muted">Tippe die Schritte unter der Szene der Reihe nach an. Jeder verbraucht eins deiner Mittel aus dem Labor.</p>`,
   );
 }
@@ -221,6 +228,7 @@ function build(i) {
 function finish(c) {
   XS.built = true;
   c.finale.forEach((k) => showPart(k));
+  if (c.villain?.flee) wait(() => showPart('flee'), 1800); // Dr. Qualm macht sich im Zeppelin davon
   ST.done[c.id] = true;
   save();
   renderXP();
@@ -233,7 +241,10 @@ function finish(c) {
   const next = chapter(),
     later = STORY.find((x) => x.soon);
   say(
-    `<span class="badge">Kapitel geschafft!</span><h2>${c.place} ist gerettet!</h2><p>${c.done}</p>` +
+    (c.villain?.done // Finale: Dr. Qualm gibt auf
+      ? `<span class="badge">Finale geschafft!</span><h2>Die Welt ist gerettet!</h2><p>${c.done}</p>`
+      : `<span class="badge">Kapitel geschafft!</span><h2>${c.place} ist gerettet!</h2><p>${c.done}</p>`) +
+      qualmSays(c.villain?.flee || c.villain?.done) +
       `<p class="muted"><b>Die Chemie dahinter:</b> ${c.chem}</p>` +
       (next
         ? `<p>Nächstes Abenteuer: <b>${next.t}</b> – schau in den Reiter „Welt“.</p>`
@@ -286,7 +297,7 @@ export function initStory() {
     ST.seen = c.id;
     save();
     {
-      say(`<span class="badge">Notruf!</span><h2>Kapitel ${STORY.indexOf(c) + 1}: ${c.t}</h2><p>${c.intro}</p><p class="muted">Die Aufgaben für das Labor stehen im Reiter „Welt“. Tipps gibt es bei jeder Aufgabe.</p>`);
+      say(`<span class="badge">Notruf!</span><h2>Kapitel ${STORY.indexOf(c) + 1}: ${c.t}</h2><p>${c.intro}</p>${qualmSays(c.villain?.intro)}<p class="muted">Die Aufgaben für das Labor stehen im Reiter „Welt“. Tipps gibt es bei jeder Aufgabe.</p>`);
       if (inLab()) profSay('Ein Notruf!', 1600);
     }
   });
